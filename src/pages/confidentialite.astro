@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/config';
+
+const section = 'mt-10';
+const h2 = 'font-display text-xl font-semibold text-slate-900 dark:text-white';
+const p = 'mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400';
+const year = new Date().getFullYear();
+---
+
+<BaseLayout
+  title="Politique de confidentialité"
+  description="Politique de confidentialité d'Emenella : quelles données sont collectées via le formulaire de devis, à quelles fins, et quels droits vous avez."
+  pageUrl="/confidentialite"
+>
+  <main id="contenu" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+      Politique de confidentialité
+    </h1>
+    <p class={p}>
+      Cette politique décrit comment {SITE.name} ({SITE.owner}) traite vos données personnelles
+      lorsque vous utilisez ce site. Elle tient compte du RGPD (règlement européen sur la
+      protection des données).
+    </p>
+
+    <section class={section} aria-labelledby="pc-responsable">
+      <h2 id="pc-responsable" class={h2}>Responsable du traitement</h2>
+      <p class={p}>
+        {SITE.owner}, développeur freelance (micro-entreprise), contact :
+        <a href={`mailto:${SITE.email}`} class="text-primary underline dark:text-primary-soft">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-donnees">
+      <h2 id="pc-donnees" class={h2}>Données collectées et finalités</h2>
+      <p class={p}>
+        Uniquement via le formulaire de devis : votre <strong>nom</strong>, votre adresse
+        <strong>email</strong>, le <strong>lien vers votre projet</strong> (facultatif) et la
+        <strong>description de votre besoin</strong>.
+      </p>
+      <p class={p}>
+        Finalité : <strong>traiter votre demande de devis et vous y répondre</strong>.
+        Les données ne sont utilisées pour aucun autre usage (pas de marketing, pas de
+        cession).
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-conservation">
+      <h2 id="pc-conservation" class={h2}>Durée de conservation</h2>
+      <p class={p}>
+        Vos données sont conservées <strong>6&nbsp;mois</strong> après votre demande, puis
+        supprimées, sauf si vous relancez une demande avant cette échéance.
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-tier">
+      <h2 id="pc-tier" class={h2}>Partage à des tiers</h2>
+      <p class={p}>
+        Vos données ne sont jamais partagées, vendues ni cédées à des tiers. Elles transitent
+        uniquement par : le service d'envoi d'emails (<strong>Brevo</strong>, qui livre vos
+        messages à la boîte <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">contact@emenella.fr</code>)
+        et l'hébergeur du site (<strong>Cloudflare</strong>), qui a accès aux journaux
+        techniques nécessaires au fonctionnement (adresses IP, horodatages).
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-analytics">
+      <h2 id="pc-analytics" class={h2}>Mesure d'audience (Plausible)</h2>
+      <p class={p}>
+        Le site utilise <strong>Plausible</strong>, un outil de mesure d'audience qui respecte la
+        vie privée : il ne pose <strong>aucun cookie</strong>, n'identifie pas les visiteurs et
+        n'envoie aucun tiers. C'est pourquoi aucun bandeau de consentement aux cookies
+        n'apparaît sur le site.
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-droits">
+      <h2 id="pc-droits" class={h2}>Vos droits</h2>
+      <p class={p}>
+        Conformément au RGPD, vous disposez d'un droit d'<strong>accès</strong>, de
+        <strong>rectification</strong>, d'<strong>effacement</strong>, d'
+        <strong>opposition</strong> et de <strong>limitation</strong> concernant vos données.
+        Pour l'exercer, écrivez à
+        <a href={`mailto:${SITE.email}`} class="text-primary underline dark:text-primary-soft">{SITE.email}</a>
+        en indiquant votre nom et votre adresse email. Réponse sous 30&nbsp;jours.
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-securite">
+      <h2 id="pc-securite" class={h2}>Sécurité</h2>
+      <p class={p}>
+        Le site est servi en HTTPS (chiffrement des échanges). Les accès techniques sont
+        limités au strict nécessaire ; aucune donnée n'est stockée en dur dans le code du site.
+      </p>
+    </section>
+
+    <section class={section} aria-labelledby="pc-changements">
+      <h2 id="pc-changements" class={h2}>Modification de cette politique</h2>
+      <p class={p}>
+        Toute modification substantielle de cette politique sera publiée sur cette même page,
+        avec la date de mise à jour.
+      </p>
+    </section>
+
+    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {SITE.name} — mise à jour en {year}</p>
+  </main>
+</BaseLayout>

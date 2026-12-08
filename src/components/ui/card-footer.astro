@@ -1,0 +1,8 @@
+---
+/** CardFooter — pied de carte. */
+const { classList = [] } = Astro.props as { classList?: string[] };
+---
+
+<div class={['flex items-center p-6 pt-0', ...classList].join(' ')}>
+  <slot />
+</div>

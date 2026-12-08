@@ -1,0 +1,66 @@
+---
+import Card from './ui/card.astro';
+import CardHeader from './ui/card-header.astro';
+import CardContent from './ui/card-content.astro';
+
+/** Problème (AGENTS.md §5.3) : nommer la douleur. */
+const questions = [
+  {
+    d: 'M12 3v18M5.5 8h13M7 21h10',
+    question: '« Comment je le fais accessible à mes utilisateurs ? »',
+  },
+  {
+    d: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Zm-2.5 9l2 2 3.5-4',
+    question: '« Qui s\u2019occupe de la sécurité ? »',
+  },
+  {
+    d: 'M6 8h12v9H6V8Zm3-3h6a2 2 0 0 1 2 2v1H5V7a2 2 0 0 1 2-2Zm-1 15h10',
+    question: '« Et si ça tombe en panne à 23 h, qui est appelé ? »',
+  },
+];
+---
+
+<section class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="probleme-titre">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2
+      id="probleme-titre"
+      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+    >
+      Votre prototype fonctionne chez vous. Le reste, c'est un mur.
+    </h2>
+    <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+      Vous avez construit quelque chose de prometteur avec Lovable, Bolt ou Cursor. Sur votre
+      machine, ça tourne. Mais le jour où vous voulez le mettre en ligne, un problème après
+      l'autre apparaît :
+    </p>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {questions.map((q) => (
+        <Card>
+          <CardHeader>
+            <svg
+              aria-hidden="true"
+              class="h-8 w-8 text-primary dark:text-primary-soft"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d={q.d} stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </CardHeader>
+          <CardContent classList={['pt-0'].join(' ')}>
+            <p class="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+              {q.question}
+            </p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+
+    <p class="mt-10 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+      Le code généré par l'IA est souvent brillant sur le produit, fragile sur l'infrastructure
+      : déploiement, sauvegardes, maintenance. C'est là que les projets restent bloqués.
+    </p>
+  </div>
+</section>

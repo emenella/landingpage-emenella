@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Emenella — Votre projet est prêt. Sa mise en ligne, non.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#020617"/>
+      <stop offset="1" stop-color="#2954d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <text x="80" y="128" font-family="DejaVu Sans, Verdana, sans-serif" font-size="42" font-weight="700" fill="#ffffff">Emenella.</text>
+  <text x="80" y="292" font-family="DejaVu Sans, Verdana, sans-serif" font-size="70" font-weight="700" fill="#ffffff">Votre projet est prêt.</text>
+  <text x="80" y="382" font-family="DejaVu Sans, Verdana, sans-serif" font-size="70" font-weight="700" fill="#eade46">Sa mise en ligne, non.</text>
+  <text x="80" y="472" font-family="DejaVu Sans, Verdana, sans-serif" font-size="32" fill="#cbd5e1">Mise en ligne, DevOps &amp; sauvetage de projets créés avec l'IA</text>
+  <text x="80" y="536" font-family="DejaVu Sans, Verdana, sans-serif" font-size="32" fill="#cbd5e1">Réponse sous 48 h · Devis sans engagement — emenella.fr</text>
+</svg>

@@ -1,1 +1,42 @@
 @import "tailwindcss";
+
+/* Thème sombre : classe .dark sur <html> (bascule + auto-détection, cf. BaseLayout) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Typographie — Space Grotesk (titres) + Inter (texte), font-display: swap côté HTML */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Palette — cf. AGENTS.md §6 */
+  --color-primary: #2954d7;      /* liens, sections, accents */
+  --color-primary-hover: #1f43b3;
+  --color-primary-soft: #e8eefe;
+  --color-cta: #eade46;          /* boutons d'action */
+  --color-cta-hover: #dcd02f;
+  --color-error: #d01313;       /* erreurs & validation de formulaire uniquement */
+}
+
+html {
+  scroll-behavior: smooth;
+  /* les ancres ne doivent pas se cacher sous le header sticky */
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* form controls, scrollbars… adaptés au thème */
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply antialiased;
+}

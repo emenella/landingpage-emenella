@@ -1,0 +1,13 @@
+---
+/** CardTitle — titre de carte (hérité de la police display). */
+const { as: Tag = 'h3', classList = [] } = Astro.props as {
+  as?: 'h2' | 'h3' | 'h4' | 'p';
+  classList?: string[];
+};
+---
+
+<Tag
+  class={['font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white', ...classList].join(' ')}
+>
+  <slot />
+</Tag>

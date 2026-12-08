@@ -1,0 +1,85 @@
+---
+/**
+ * Accordion — accessible (AGENTS.md §5.8) :
+ * - boutons natifs (Entrée/Espace), focus visible, `aria-expanded`, régions liées ;
+ * - un seul item ouvert à la fois (comportement « accordéon »).
+ *
+ * props : items = [{ id, question, answer }]
+ */
+const { items, classList = [] } = Astro.props as {
+  items: { id: string; question: string; answer: string; html?: boolean }[];
+  classList?: string[];
+};
+
+const triggerCls =
+  'flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-base font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:text-primary dark:text-slate-100 dark:hover:text-primary-soft';
+---
+
+<div data-accordion class={['divide-y divide-slate-200 dark:divide-slate-800', ...classList].join(' ')}>
+  {items.map((item) => (
+    <div class="py-1">
+      <h3>
+        <button
+          type="button"
+          data-trigger
+          id={`${item.id}-trigger`}
+          aria-expanded="false"
+          aria-controls={`${item.id}-panel`}
+          class={triggerCls}
+        >
+          <span>{item.question}</span>
+          <svg
+            aria-hidden="true"
+            data-chevron
+            class="h-5 w-5 shrink-0 text-slate-500 motion-safe:transition-transform dark:text-slate-400"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </h3>
+      <div
+        id={`${item.id}-panel`}
+        data-panel
+        role="region"
+        aria-labelledby={`${item.id}-trigger`}
+        class="pb-5 pr-8 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+        hidden
+      >
+        <p set:html={item.answer} />
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector('[data-accordion]');
+  if (root) {
+    const triggers = Array.from(root.querySelectorAll('[data-trigger]'));
+
+    const setOpen = (trigger: HTMLButtonElement, open: boolean) => {
+      const panel = document.getElementById(trigger.getAttribute('aria-controls')!);
+      if (!panel) return;
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      const chevron = trigger.querySelector('[data-chevron]');
+      if (chevron) chevron.classList.toggle('rotate-180', open);
+    };
+
+    for (const trigger of triggers) {
+      trigger.addEventListener('click', () => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        // un seul item ouvert à la fois
+        for (const other of triggers) {
+          if (other !== trigger && other.getAttribute('aria-expanded') === 'true') {
+            setOpen(other as HTMLButtonElement, false);
+          }
+        }
+        setOpen(trigger as HTMLButtonElement, !isOpen);
+      });
+    }
+  }
+</script>

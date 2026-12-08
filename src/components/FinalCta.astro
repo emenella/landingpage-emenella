@@ -1,0 +1,34 @@
+---
+import Button from './ui/button.astro';
+import { SITE } from '@/lib/config';
+
+/** CTA final (AGENTS.md §5.9) : pousser à l'action. */
+---
+
+<section class="relative overflow-hidden bg-gradient-to-br from-primary to-[#16266b] py-20 md:py-24" aria-labelledby="cta-final-titre">
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6">
+    <h2
+      id="cta-final-titre"
+      class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
+    >
+      Votre projet mérite d'être en ligne.
+    </h2>
+    <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-200">
+      Décrivez-moi votre besoin en 2 minutes. Je vous réponds sous 48&nbsp;h avec un devis clair,
+      sans engagement.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <Button href="#devis" size="lg">Demander mon devis</Button>
+      <Button
+        href={SITE.discordUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="ghost"
+        size="lg"
+        classList={['text-white hover:bg-white/10'].join(' ')}
+      >
+        Ou discuter sur Discord
+      </Button>
+    </div>
+  </div>
+</section>

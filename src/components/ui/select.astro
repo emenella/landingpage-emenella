@@ -1,0 +1,59 @@
+---
+/** Select — liste déroulante avec état d'erreur. */
+const {
+  id,
+  name,
+  value,
+  required,
+  disabled,
+  error,
+  options,
+  placeholder,
+  classList = [],
+} = Astro.props as {
+  id: string;
+  name?: string;
+  value?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  options: string[];
+  placeholder?: string;
+  classList?: string[];
+};
+
+const base =
+  'h-10 w-full appearance-none rounded-md border bg-white px-3 text-sm text-slate-900 focus:outline-2 focus:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950/60 dark:text-slate-100';
+const border = error
+  ? 'border-error focus:outline-error'
+  : 'border-slate-300 focus:outline-primary dark:border-slate-700';
+---
+
+<div class="relative">
+  <select
+    id={id}
+    name={name}
+    value={value}
+    required={required || undefined}
+    disabled={disabled}
+    aria-invalid={error ? true : undefined}
+    aria-describedby={error ? `${id}-error` : undefined}
+    class={[base, border, 'pr-9', ...classList].join(' ')}
+  >
+    {placeholder ? <option value="">{placeholder}</option> : null}
+    {options.map((option) => (
+      <option value={option}>{option}</option>
+    ))}
+  </select>
+  <!-- chevron -->
+  <svg
+    aria-hidden="true"
+    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+  >
+    <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</div>

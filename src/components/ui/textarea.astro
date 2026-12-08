@@ -1,0 +1,43 @@
+---
+/** Textarea — champ multi-lignes avec état d'erreur. */
+const {
+  id,
+  name,
+  value,
+  rows = 4,
+  placeholder,
+  required,
+  disabled,
+  error,
+  classList = [],
+} = Astro.props as {
+  id: string;
+  name?: string;
+  value?: string;
+  rows?: number;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  classList?: string[];
+};
+
+const base =
+  'w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950/60 dark:text-slate-100';
+const border = error
+  ? 'border-error focus:outline-error'
+  : 'border-slate-300 focus:outline-primary dark:border-slate-700';
+---
+
+<textarea
+  id={id}
+  name={name}
+  value={value}
+  rows={rows}
+  placeholder={placeholder}
+  required={required || undefined}
+  disabled={disabled}
+  aria-invalid={error ? true : undefined}
+  aria-describedby={error ? `${id}-error` : undefined}
+  class={[base, border, ...classList].join(' ')}
+></textarea>

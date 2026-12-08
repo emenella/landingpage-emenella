@@ -1,0 +1,46 @@
+---
+/** Input — champ de formulaire avec état d'erreur (AGENTS.md §7.3 : #d01313). */
+const {
+  id,
+  name,
+  value,
+  type = 'text',
+  placeholder,
+  required,
+  disabled,
+  error,
+  autoComplete,
+  classList = [],
+} = Astro.props as {
+  id: string;
+  name?: string;
+  value?: string;
+  type?: 'text' | 'email' | 'url' | 'tel' | 'search' | 'number' | 'password';
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  autoComplete?: string;
+  classList?: string[];
+};
+
+const base =
+  'h-10 w-full rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-2 focus:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950/60 dark:text-slate-100';
+const border = error
+  ? 'border-error focus:outline-error'
+  : 'border-slate-300 focus:outline-primary dark:border-slate-700';
+---
+
+<input
+  id={id}
+  name={name}
+  type={type}
+  value={value}
+  placeholder={placeholder}
+  required={required || undefined}
+  disabled={disabled}
+  autocomplete={autoComplete}
+  aria-invalid={error ? true : undefined}
+  aria-describedby={error ? `${id}-error` : undefined}
+  class={[base, border, ...classList].join(' ')}
+/>

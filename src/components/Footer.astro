@@ -1,0 +1,36 @@
+---
+import { SITE } from '@/lib/config';
+
+/** Footer (AGENTS.md §5.11) : repères légaux + rappel du positionnement. */
+const year = new Date().getFullYear();
+const anchorLink =
+  'text-sm text-slate-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+---
+
+<footer class="bg-slate-950 py-12 text-slate-300">
+  <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center sm:px-6">
+    <p class="font-display text-xl font-bold tracking-tight text-white">
+      Emenella<span class="text-primary-soft">.</span>
+    </p>
+
+    <nav aria-label="Liens du pied de page" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      <a href="/#offres" class={anchorLink}>Offres</a>
+      <a href="/#processus" class={anchorLink}>Comment ça marche</a>
+      <a href="/#faq" class={anchorLink}>FAQ</a>
+      <a href="/mentions-legales" class={anchorLink}>Mentions légales</a>
+      <a href="/confidentialite" class={anchorLink}>Politique de confidentialité</a>
+    </nav>
+
+    <p class="max-w-xl text-sm leading-relaxed text-slate-400">
+      {SITE.owner} — Développeur freelance, 100&nbsp;% à distance, 100&nbsp;% par écrit. (École 42)
+      <br />
+      Contact :
+      <a href={`mailto:${SITE.email}`} class="text-slate-200 underline hover:text-white">
+        {SITE.email}
+      </a>
+      ou Discord ({SITE.discordHandle})
+    </p>
+
+    <p class="text-xs text-slate-400">© {year} {SITE.name}</p>
+  </div>
+</footer>

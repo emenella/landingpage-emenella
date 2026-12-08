@@ -1,0 +1,8 @@
+---
+/** CardDescription — sous-titre de carte. */
+const { classList = [] } = Astro.props as { classList?: string[] };
+---
+
+<p class={['text-sm text-slate-600 dark:text-slate-400', ...classList].join(' ')}>
+  <slot />
+</p>

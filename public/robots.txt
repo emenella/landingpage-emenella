@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://emenella.fr/sitemap-index.xml

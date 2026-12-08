@@ -1,0 +1,97 @@
+---
+import Badge from './ui/badge.astro';
+
+/**
+ * Preuves (AGENTS.md §5.7, H6) : 2 réalisations WordPress anonymisées + 4 garanties.
+ * Photo d'Erwan optimisée (src/assets/erwan.webp — voir scripts/generate-assets.mjs).
+ */
+import erwan from '@/assets/erwan.webp';
+
+const garanties = [
+  {
+    title: 'Réponse sous 48 h',
+    text: 'Toute demande de devis reçoit une réponse écrite sous 48 h ouvrées.',
+    d: 'M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  },
+  {
+    title: 'Le code est 100 % à vous',
+    text: 'Aucun verrouillage, aucune dépendance. Vous confiez votre projet à qui vous voulez, à tout moment.',
+    d: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z',
+  },
+  {
+    title: '100 % par écrit, zéro téléphone',
+    text: 'Tout se passe par mail, messagerie ou Discord/Slack. Pas de numéro, pas de rendez-vous téléphonique.',
+    d: 'M4 5h16v12H8l-4 4V5Zm4 4h8M8 12h5',
+  },
+  {
+    title: 'Des sauvegardes testées',
+    text: 'Je vérifie que vos sauvegardes se restaurent, pas seulement qu\u2019elles existent.',
+    d: 'M12 3c4.4 0 8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6c0-1.7 3.6-3 8-3Zm-8 6c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  },
+];
+---
+
+<section id="preuves" class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="preuves-titre">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2
+      id="preuves-titre"
+      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+    >
+      Ce que je m'engage à faire
+    </h2>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[2fr_3fr]">
+      <!-- Réalisations -->
+      <div class="flex flex-col rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900">
+        <h3 class="font-display text-lg font-semibold text-slate-900 dark:text-white">
+          Réalisations
+        </h3>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          2 sites WordPress livrés : mise en ligne, sécurité et 1 h de formation, clés 100 %
+          remises au client.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <Badge tone="primary">Site WordPress livré</Badge>
+          <Badge tone="primary">Site WordPress livré</Badge>
+        </div>
+        <figure class="mt-6">
+          <img
+            src={erwan.src}
+            width={erwan.width}
+            height={erwan.height}
+            alt="Portrait d'Erwan Menella, développeur freelance"
+            loading="lazy"
+            class="h-64 w-auto rounded-lg object-cover"
+          />
+          <figcaption class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Erwan Menella — développeur freelance, diplômé de l'École 42.
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Garanties -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        {garanties.map((g) => (
+          <article class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <svg
+              aria-hidden="true"
+              class="h-7 w-7 text-primary dark:text-primary-soft"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path d={g.d} stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <h3 class="mt-3 font-display text-base font-semibold text-slate-900 dark:text-white">
+              {g.title}
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              {g.text}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

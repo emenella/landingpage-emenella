@@ -1,0 +1,6 @@
+# pnpm 12 — autorisation explicite des scripts de build des dépendances (nécessaire en CI)
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+  puppeteer: true

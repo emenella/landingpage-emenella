@@ -1,0 +1,20 @@
+---
+/** Label — libellé de champ, lié par `for`. */
+const { for: htmlFor, required, classList = [] } = Astro.props as {
+  for?: string;
+  required?: boolean;
+  classList?: string[];
+};
+---
+
+<label
+  for={htmlFor}
+  class={['block text-sm font-medium text-slate-900 dark:text-slate-100', ...classList].join(' ')}
+>
+  <slot />
+  {required && (
+    <span class="text-error" aria-hidden="true">
+      &nbsp;·&nbsp;obligatoire
+    </span>
+  )}
+</label>

@@ -1,0 +1,94 @@
+---
+import '@/styles/global.css';
+import { SITE } from '@/lib/config';
+
+interface Props {
+  title: string;
+  description: string;
+  /** URL relative ou absolue de la page (canonical / OG) */
+  pageUrl?: string;
+  /** JSON-LD optionnel (ex. schema.org/ProfessionalService) */
+  jsonLd?: object;
+}
+
+const { title, description, pageUrl = '/', jsonLd } = Astro.props;
+const absoluteUrl = pageUrl.startsWith('http') ? pageUrl : `${SITE.url}${pageUrl}`;
+const ogImage = `${SITE.url}${SITE.ogImage}`;
+const isIndex = pageUrl === '/';
+const defaultTitle = 'Emenella — Mise en ligne, DevOps & sauvetage de projets créés avec l\u2019IA';
+
+// Plausible — respectueux de la vie privée, sans cookies, pas de bandeau (AGENTS.md §7.6)
+const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || SITE.url.replace(/^https?:\/\//, '');
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{isIndex ? defaultTitle : `${title} — ${SITE.name}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absoluteUrl} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={isIndex ? defaultTitle : `${title} — ${SITE.name}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absoluteUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Couleurs de thème -->
+    <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+
+    <!--
+      Thème sombre par défaut + auto-détection prefers-color-scheme + bascule persistée
+      (AGENTS.md §6 / §10.3 H12). Le script tourne avant le premier rendu : pas de flash.
+    -->
+    <script is:inline>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('emenella-theme'); } catch (e) {}
+        var dark;
+        if (stored === 'light') dark = false;
+        else if (stored === 'dark') dark = true;
+        else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+
+    <!-- Polices — font-display: swap (AGENTS.md §6 H11) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+
+    <!-- Données structurées (AGENTS.md §7.5) -->
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <!-- Analytics — Plausible, sans cookies, pas de bandeau (AGENTS.md §7.6) -->
+    <script defer src="https://plausible.io/js/script.js" data-domain={plausibleDomain} />
+  </head>
+  <body
+    class="bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+  >
+    <a
+      href="#contenu"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
+    >
+      Aller au contenu
+    </a>
+    <slot />
+  </body>
+</html>

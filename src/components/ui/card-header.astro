@@ -1,0 +1,8 @@
+---
+/** CardHeader — en-tête de carte (titre + description). */
+const { classList = [] } = Astro.props as { classList?: string[] };
+---
+
+<div class={['flex flex-col gap-1.5 p-6', ...classList].join(' ')}>
+  <slot />
+</div>

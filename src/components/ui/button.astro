@@ -1,0 +1,71 @@
+---
+/**
+ * Button — style shadcn, rendu natif Astro (zéro JS).
+ *
+ * - `href` présent  → rendu en <a>
+ * - sinon           → rendu en <button>
+ * - variant « primary » = CTA jaune (#eade46), « secondary » = bleu primaire
+ */
+type Variant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type Size = 'sm' | 'md' | 'lg';
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled,
+  id,
+  name,
+  target,
+  rel,
+  ariaLabel,
+  classList = [],
+  children,
+}: {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  classList?: string[];
+  children?: any;
+} = Astro.props;
+
+const base =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60';
+
+const variants: Record<Variant, string> = {
+  primary: 'bg-cta text-slate-950 hover:bg-cta-hover',
+  secondary: 'bg-primary text-white hover:bg-primary-hover',
+  outline:
+    'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
+  ghost:
+    'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-slate-800/60',
+};
+
+const sizes: Record<Size, string> = {
+  sm: 'h-9 px-3 text-sm',
+  md: 'h-10 px-5 text-sm',
+  lg: 'h-12 px-6 text-base',
+};
+
+const cls = [base, variants[variant], sizes[size], ...classList];
+---
+
+{
+  href ? (
+    <a href={href} id={id} target={target} rel={rel} aria-label={ariaLabel} class={cls.join(' ')}>
+      <slot>{children}</slot>
+    </a>
+  ) : (
+    <button type={type} id={id} name={name} disabled={disabled} aria-label={ariaLabel} class={cls.join(' ')}>
+      <slot>{children}</slot>
+    </button>
+  )
+}

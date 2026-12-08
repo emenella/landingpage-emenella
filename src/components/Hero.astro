@@ -1,0 +1,81 @@
+---
+import Button from './ui/button.astro';
+import { SITE } from '@/lib/config';
+
+/** Hero (AGENTS.md §5.2) : promesse + CTA immédiat + visuel « projet qui déploie ». */
+const step = 'flex items-center gap-2 text-sm';
+const ok = 'text-emerald-400';
+---
+
+<section
+  class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-[#0c1c4a] to-[#1d3a99]"
+  aria-labelledby="hero-titre"
+>
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
+    <div>
+      <h1
+        id="hero-titre"
+        class="font-display text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl"
+      >
+        Votre projet est prêt.
+        <br />
+        <span class="text-cta">Sa mise en ligne, non.</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+        Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA
+        (Lovable, Bolt, Cursor…) par des non-développeurs. Vous gardez 100&nbsp;% du code,
+        je m'occupe de la technique — 100&nbsp;% à distance, 100&nbsp;% par écrit.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Button href="#devis" size="lg">Demander un devis</Button>
+        <Button
+          href={SITE.discordUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="ghost"
+          size="lg"
+          classList={['text-white hover:bg-white/10 dark:text-slate-100 dark:hover:bg-white/10'].join(' ')}
+        >
+          Me contacter sur Discord
+        </Button>
+      </div>
+      <p class="mt-4 text-sm text-slate-400">
+        Réponse sous 48&nbsp;h&nbsp;·&nbsp;Devis sans engagement
+      </p>
+    </div>
+
+    <!-- Mockup stylisé « projet qui déploie » (aucune photo) -->
+    <div class="relative" aria-hidden="true">
+      <div class="rounded-xl border border-white/15 bg-slate-950/70 p-5 shadow-2xl backdrop-blur">
+        <div class="flex items-center gap-1.5 border-b border-white/10 pb-3">
+          <span class="h-3 w-3 rounded-full bg-[#ff5f57]" />
+          <span class="h-3 w-3 rounded-full bg-[#febc2e]" />
+          <span class="h-3 w-3 rounded-full bg-[#28c840]" />
+          <span class="ml-3 text-xs text-slate-400">déploiement — Cloudflare Pages</span>
+        </div>
+        <div class="space-y-3 pt-4 font-mono">
+          <p class={step}>
+            <span class={ok}>✔</span>
+            <span class="text-slate-300">Code vérifié et corrigé</span>
+          </p>
+          <p class={step}>
+            <span class={ok}>✔</span>
+            <span class="text-slate-300">Sauvegardes quotidiennes actives</span>
+          </p>
+          <p class={step}>
+            <span class={ok}>✔</span>
+            <span class="text-slate-300">Domaine + HTTPS (le « cadenas ») configurés</span>
+          </p>
+          <p class={step}>
+            <span class="animate-pulse text-cta">▸</span>
+            <span class="text-slate-100">Projet en ligne&nbsp;—</span>
+            <span class="text-emerald-400">https://mon-projet.fr</span>
+          </p>
+        </div>
+      </div>
+      <p class="mt-3 text-right text-xs text-slate-400">
+        Schéma d'illustration — chaque déploiement est suivi par écrit (mail, Discord ou Slack).
+      </p>
+    </div>
+  </div>
+</section>

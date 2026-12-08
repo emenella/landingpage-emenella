@@ -1,0 +1,11 @@
+{
+  // Configuration Cloudflare — le reste (assets, entrypoint, bindings) est
+  // complété automatiquement par @astrojs/cloudflare au build.
+  // Secrets (BREVO_API_KEY) : jamais ici — .dev.vars en local, dashboard en prod.
+  "name": "landingpage-emenella",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    // variables non sensibles (surchargeables dans le dashboard Cloudflare)
+    "BREVO_FROM": "contact@emenella.fr"
+  }
+}

@@ -1,0 +1,21 @@
+---
+/** Badge — pastille informative, style shadcn. */
+type Tone = 'primary' | 'cta' | 'neutral';
+
+const { tone = 'primary', classList = [] } = Astro.props as {
+  tone?: Tone;
+  classList?: string[];
+};
+
+const tones: Record<Tone, string> = {
+  primary: 'bg-primary-soft text-primary dark:bg-primary/20 dark:text-primary-soft',
+  cta: 'bg-cta/90 text-slate-950',
+  neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+};
+---
+
+<span
+  class={['inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold', tones[tone], ...classList].join(' ')}
+>
+  <slot />
+</span>
