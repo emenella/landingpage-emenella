@@ -68,7 +68,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         role="alert"
         class="mt-8 hidden rounded-lg border border-error bg-error/5 p-4 text-sm font-medium text-error dark:bg-error/10"
       >
-        L'envoi a échoué. Réessayez dans un instant, ou écrivez-moi directement à
+        Sending failed. Please try again in a moment, or write directly to
         <a href="mailto:contact@emenella.fr" class="underline">contact@emenella.fr</a>.
       </p>
 
@@ -215,11 +215,11 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     };
 
     const serverMessages: Record<string, string> = {
-      nom: 'Veuillez indiquer votre nom.',
-      email: 'Cette adresse email ne semble pas valide.',
-      lien: 'Ce lien ne semble pas valide.',
-      besoin: 'Veuillez choisir un besoin.',
-      rgpd: 'Merci d’accepter la politique de confidentialité.',
+      nom: 'Please provide your name.',
+      email: "This email address doesn't look valid.",
+      lien: "This link doesn't look valid.",
+      besoin: 'Please select a need.',
+      rgpd: 'Please accept the privacy policy.',
     };
 
     form.addEventListener('submit', async (event) => {

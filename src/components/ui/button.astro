@@ -6,7 +6,7 @@
  * - sinon           → rendu en <button>
  * - variant « primary » = CTA jaune (#eade46), « secondary » = bleu primaire
  */
-type Variant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'ghost-dark';
 type Size = 'sm' | 'md' | 'lg';
 
 const {
@@ -47,6 +47,10 @@ const variants: Record<Variant, string> = {
     'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
   ghost:
     'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-slate-800/60',
+  // Bouton blanc « fantôme » pour sections à fond sombre (Hero, CTA final) :
+  // identique dans les deux thèmes, aucune classe `dark:`.
+  'ghost-dark':
+    'border border-white/25 text-white hover:border-white/40 hover:bg-white/10',
 };
 
 const sizes: Record<Size, string> = {

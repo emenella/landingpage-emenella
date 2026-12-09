@@ -4,13 +4,17 @@ import ThemeToggle from './ThemeToggle.astro';
 import { SITE } from '@/lib/config';
 
 /** Header sticky (AGENTS.md §5.1) : wordmark, nav ancres, CTA devis, bascule de thème. */
+/** Hors accueil, les ancres de la page d'accueil sont préfixées par « / » (ex. « /#devis »). */
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+const anchorPrefix = isHome ? '' : '/';
+
 const navLink =
   'rounded-md px-3 py-2 text-sm font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:text-primary dark:text-slate-300 dark:hover:text-primary-soft';
 
 const nav = [
-  { href: '#offres', label: 'Offres' },
-  { href: '#processus', label: 'Comment ça marche' },
-  { href: '#faq', label: 'FAQ' },
+  { href: `${anchorPrefix}#offres`, label: 'Offres' },
+  { href: `${anchorPrefix}#processus`, label: 'Comment ça marche' },
+  { href: `${anchorPrefix}#faq`, label: 'FAQ' },
 ];
 ---
 
@@ -22,7 +26,7 @@ const nav = [
       class="font-display text-xl font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:text-white"
       aria-label={`${SITE.name} — accueil`}
     >
-      Emenella<span class="text-primary dark:text-primary-soft">.</span>
+      Emenella
     </a>
 
     <!-- Navigation -->
@@ -37,7 +41,7 @@ const nav = [
         ))}
       </ul>
       <ThemeToggle />
-      <Button href="#devis" size="sm" classList={['ml-1 sm:ml-2'].join(' ')}>
+      <Button href={`${anchorPrefix}#devis`} size="sm" classList={['ml-1 sm:ml-2'].join(' ')}>
         Demander un devis
       </Button>
     </nav>

@@ -5,7 +5,7 @@
  * .ts/.js (l'extension .astro définit une page, pas un endpoint).
  *
  * - validation serveur + honeypot (src/lib/validation.ts)
- * - envoi via API transactionnelle Brevo → contact@emenella.fr (src/lib/email.ts)
+ * - envoi via l'API REST du Cloudflare Email Service → contact@emenella.fr (src/lib/email.ts)
  * - réponse JSON : { ok: true } | { ok: false, errors | message }
  */
 export const prerender = false;
@@ -25,7 +25,7 @@ export async function POST({ request }: APIContext) {
   try {
     payload = await request.json();
   } catch {
-    return json({ ok: false, message: 'Corps de requête invalide (JSON attendu).' }, 400);
+    return json({ ok: false, message: 'Invalid request body (JSON expected).' }, 400);
   }
 
   const { values, errors } = validateContactPayload(payload);
@@ -33,7 +33,7 @@ export async function POST({ request }: APIContext) {
   // Honeypot rempli → bot : on log, on « accepte » sans envoyer (AGENTS.md §7.3, H15)
   if (values.website.length > 0) {
     console.warn(
-      '[contact] honeypot déclenché — rejet silencieux',
+      '[contact] honeypot triggered — silent rejection',
       { ip: request.headers.get('x-forwarded-for') ?? '' },
     );
     return json({ ok: true });
@@ -46,17 +46,17 @@ export async function POST({ request }: APIContext) {
   try {
     await sendContactEmails(values);
   } catch (error) {
-    console.error('[contact] échec d’envoi email', error);
+    console.error('[contact] email send failed', error);
     return json(
-      { ok: false, message: "L'envoi a échoué. Réessayez dans un instant ou écrivez à contact@emenella.fr." },
+      { ok: false, message: 'Sending failed. Please try again in a moment, or write to contact@emenella.fr.' },
       502,
     );
   }
 
-  console.info(`[contact] demande de devis reçue : ${values.besoin} (${values.email})`);
+  console.info(`[contact] quote request received: ${values.besoin} (${values.email})`);
   return json({ ok: true });
 }
 
 export function GET() {
-  return json({ ok: false, message: 'Méthode non autorisée — utilisez POST.' }, 405);
+  return json({ ok: false, message: 'Method not allowed — use POST.' }, 405);
 }

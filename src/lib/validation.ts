@@ -55,15 +55,15 @@ export function validateContactPayload(input: unknown): {
   const website = asString((input as Record<string, unknown>)?.website);
 
   if (nom.length === 0) {
-    errors.nom = 'Veuillez indiquer votre nom.';
+    errors.nom = 'Please provide your name.';
   } else if (nom.length < 2) {
-    errors.nom = 'Votre nom semble trop court.';
+    errors.nom = 'Your name seems too short.';
   }
 
   if (email.length === 0) {
-    errors.email = "Veuillez indiquer votre adresse email (pour vous répondre sous 48 h).";
+    errors.email = 'Please provide your email address (so we can reply within 48 h).';
   } else if (!EMAIL_RE.test(email)) {
-    errors.email = "Cette adresse email ne semble pas valide (ex. : nom@exemple.fr).";
+    errors.email = "This email address doesn't look valid (e.g. name@example.com).";
   }
 
   if (lien.length > 0) {
@@ -74,18 +74,18 @@ export function validateContactPayload(input: unknown): {
       parsed = undefined as unknown as URL;
     }
     if (!parsed || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
-      errors.lien = "Ce lien ne semble pas valide (il doit commencer par http:// ou https://).";
+      errors.lien = 'This link doesn\'t look valid (it must start with http:// or https://).';
     }
   }
 
   if (besoin.length === 0) {
-    errors.besoin = "Veuillez choisir le besoin qui correspond le mieux.";
+    errors.besoin = 'Please select the need that fits best.';
   } else if (!NEEDS.includes(besoin as (typeof NEEDS)[number])) {
-    errors.besoin = 'Ce besoin n\u2019est pas dans la liste ; choisissez « Autre » et précisez dans le champ libre.';
+    errors.besoin = 'This need is not in the list — select "Other" and describe it in the free-text field.';
   }
 
   if (!rgpd) {
-    errors.rgpd = "Merci d'accepter la politique de confidentialité pour envoyer votre demande.";
+    errors.rgpd = 'Please accept the privacy policy to submit your request.';
   }
 
   return { values: { nom, email, lien, besoin, detail, rgpd, website }, errors };

@@ -1,21 +1,30 @@
 /**
  * Envoi des emails de demande de devis — AGENTS.md §7.3.
  *
- * Cloudflare Pages est serverless : pas de SMTP brut. L'envoi passe par
- * l'API transactionnelle **Brevo** (défaut, cf. §10.3 H16) vers
- * contact@emenella.fr (boîte O2Switch).
+ * Le site est serverless (Workers) : pas de SMTP brut. L'envoi passe par
+ * l'**API REST du Cloudflare Email Service** vers contact@emenella.fr
+ * (boîte O2Switch) + confirmation écrite au client.
+ *
+ * Setup dashboard (cf. README « À faire avant mise en production ») :
+ * - domaine `emenella.fr` « on-boarded » dans Email Sending (le dashboard crée
+ *   les enregistrements DNS `cf-bounce.*` automatiquement) ;
+ * - plan **Workers Paid** requis pour envoyer vers les adresses clients
+ *   (le plan free ne permet que des destinations « vérifiées »).
  *
  * Variables d'environnement (runtimes — `process.env`, définies sur
  * Cloudflare / `.dev.vars` en local ; cf. .env.example) :
- * - BREVO_API_KEY  : clé API Brevo (obligatoire pour l'envoi réel)
- * - BREVO_FROM     : adresse « from » (défaut : contact@emenella.fr)
- * - BREVO_API_URL  : (test local) URL de l'API pour pointer vers un mock
+ * - CLOUDFLARE_ACCOUNT_ID : identifiant du compte Cloudflare (obligatoire)
+ * - CLOUDFLARE_EMAIL_TOKEN : token API, permission « Email Sending Write »
+ *                            (secret, obligatoire pour l'envoi réel)
+ * - EMAIL_FROM            : adresse « from » (défaut : contact@emenella.fr)
+ * - EMAIL_API_URL         : (test local) URL de base de l'API, pour pointer vers un mock
  */
 import type { ContactValues } from './validation';
 
-const BREVO_API_KEY = process.env.BREVO_API_KEY;
-const BREVO_API_URL = process.env.BREVO_API_URL || 'https://api.brevo.com/v3/smtp/email';
-const BREVO_FROM = process.env.BREVO_FROM || 'contact@emenella.fr';
+const CF_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const CF_EMAIL_TOKEN = process.env.CLOUDFLARE_EMAIL_TOKEN;
+const CF_API_URL = process.env.EMAIL_API_URL || 'https://api.cloudflare.com/client/v4';
+const EMAIL_FROM = process.env.EMAIL_FROM || 'contact@emenella.fr';
 const ADMIN_TO = 'contact@emenella.fr';
 
 function escapeHtml(value: string): string {
@@ -27,37 +36,47 @@ function escapeHtml(value: string): string {
     .replace(/\n/g, '<br />');
 }
 
-async function brevoSend(params: {
-  to: { email: string; name?: string }[];
+async function cfSend(params: {
+  to: string;
   replyTo?: string;
   subject: string;
   html: string;
   text: string;
 }): Promise<void> {
-  if (!BREVO_API_KEY) {
-    throw new Error('BREVO_API_KEY manquante — l\u2019envoi email est désactivé (cf. .env.example).');
+  if (!CF_ACCOUNT_ID || !CF_EMAIL_TOKEN) {
+    throw new Error(
+      'CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_EMAIL_TOKEN missing — email sending is disabled (see .env.example).',
+    );
   }
 
-  const response = await fetch(BREVO_API_URL, {
+  const response = await fetch(`${CF_API_URL}/accounts/${CF_ACCOUNT_ID}/email/sending/send`, {
     method: 'POST',
     headers: {
-      'api-key': BREVO_API_KEY,
+      authorization: `Bearer ${CF_EMAIL_TOKEN}`,
       'content-type': 'application/json',
-      accept: 'application/json',
     },
     body: JSON.stringify({
-      sender: { name: 'Emenella', email: BREVO_FROM },
+      from: { address: EMAIL_FROM, name: 'Emenella' },
       to: params.to,
-      ...(params.replyTo ? { replyTo: { email: params.replyTo } } : {}),
+      ...(params.replyTo ? { reply_to: params.replyTo } : {}),
       subject: params.subject,
-      htmlContent: params.html,
-      textContent: params.text,
+      html: params.html,
+      text: params.text,
     }),
   });
 
   if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Brevo ${response.status} : ${body.slice(0, 500)}`);
+    // Format d'erreur API : { success: false, errors: [{ code, message }] }
+    let detail = (await response.text()).slice(0, 500);
+    try {
+      const parsed = JSON.parse(detail) as { errors?: { code?: number; message?: string }[] };
+      if (parsed.errors?.length) {
+        detail = parsed.errors.map((e) => `${e.code ?? ''} ${e.message ?? ''}`.trim()).join('; ');
+      }
+    } catch {
+      /* corps non JSON — on garde le texte brut */
+    }
+    throw new Error(`Cloudflare Email Service error ${response.status}: ${detail}`);
   }
 }
 
@@ -101,15 +120,15 @@ export async function sendContactEmails(v: ContactValues): Promise<void> {
   ].join('\n');
 
   await Promise.all([
-    brevoSend({
-      to: [{ email: ADMIN_TO, name: 'Erwan Menella' }],
+    cfSend({
+      to: ADMIN_TO,
       replyTo: v.email,
       subject,
       html: htmlRequest,
       text: lines.join('\n'),
     }),
-    brevoSend({
-      to: [{ email: v.email, name: v.nom }],
+    cfSend({
+      to: v.email,
       subject: 'Votre demande de devis est bien envoyée — Emenella',
       html: htmlConfirm,
       text: `Bonjour ${v.nom},\n\nMerci pour votre demande de devis. Elle est bien envoyée.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,

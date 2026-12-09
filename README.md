@@ -19,7 +19,7 @@ Landing page de devis pour **Erwan Menella** (développeur freelance) : mise en 
   Les 3 éléments interactifs — bascule de thème, accordéon FAQ, formulaire — sont du JS
   vanilla minimal (~1 Ko).
 - Formulaire : endpoint `POST /api/contact` (**fichier `.ts`** obligatoire en Astro 7 — un
-  fichier `.astro` est une page, pas un endpoint) → **API transactionnelle Brevo** →
+  fichier `.astro` est une page, pas un endpoint) → **API REST du Cloudflare Email Service** →
   `contact@emenella.fr` + confirmation écrite au client.
 - Analytics : **Plausible**, sans cookies, **pas de bandeau cookies**.
 
@@ -46,15 +46,20 @@ Le site tourne sur le runtime `workerd` : les variables **runtime** se lisent vi
 
 | Variable | Où | Rôle |
 |---|---|---|
-| `BREVO_API_KEY` | **Secret** — dashboard Cloudflare (prod) / `.dev.vars` (local) | Envoi du formulaire (Brevo) |
-| `BREVO_FROM` | `wrangler.jsonc` (default) ou dashboard | Adresse « from » (`contact@emenella.fr`) |
-| `BREVO_API_URL` | `.dev.vars` (test local uniquement) | Pointer l'API vers un mock (`scripts/mock-brevo.mjs`) |
+| `CLOUDFLARE_EMAIL_TOKEN` | **Secret** — dashboard Cloudflare (prod) / `.dev.vars` (local) | Envoi du formulaire (permission « Email Sending Write » uniquement, token dédié distinct du token CI) |
+| `CLOUDFLARE_ACCOUNT_ID` | dashboard (vars) / `.dev.vars` (local) | Identifiant du compte Cloudflare |
+| `EMAIL_FROM` | `wrangler.jsonc` (default) ou dashboard | Adresse « from » (`contact@emenella.fr`) |
+| `EMAIL_API_URL` | `.dev.vars` (test local uniquement) | Pointer l'API vers un mock (`scripts/mock-cloudflare-email.mjs`) |
 | `PLAUSIBLE_DOMAIN`, Discord URL | `src/lib/config.ts` (valeurs stables de la marque) | Analytics / CTA Discord |
 
 - **Local** : créer `.dev.vars` à la racine (gitignored) — voir [.env.example](./.env.example)
-  pour la liste et le mock Brevo : `node scripts/mock-brevo.mjs`.
-- **Production** : configurer `BREVO_API_KEY` comme *secret* dans le dashboard Cloudflare
-  (Workers & Pages → votre worker → Settings → Variables).
+  pour la liste et le mock : `node scripts/mock-cloudflare-email.mjs`.
+- **Production** : dans le dashboard Cloudflare (Workers → votre worker → Settings) :
+  - `CLOUDFLARE_EMAIL_TOKEN` comme *secret* (token API dédié, permission « Email Sending Write ») ;
+  - `CLOUDFLARE_ACCOUNT_ID` en variable simple ;
+  - **prérequis** : domaine `emenella.fr` on-boarded dans **Email Sending** (le dashboard crée
+    les enregistrements DNS `cf-bounce.*` automatiquement) et plan **Workers Paid** (envoi vers
+    les adresses clients non « vérifiées », cf. docs pricing).
 
 ## Structure
 
@@ -69,26 +74,28 @@ assets-source/
 └── emenella.jpg                # photo d'origine (3280×4928) — source non servie
 scripts/
 ├── generate-assets.mjs         # photo → webp, SVG → PNG OG
-└── mock-brevo.mjs              # mock Brevo local (test du flux email)
+└── mock-cloudflare-email.mjs   # mock du Cloudflare Email Service local (test du flux email)
 src/
 ├── layouts/BaseLayout.astro    # head SEO/OG, script thème anti-flash, Plausible, JSON-LD
 ├── components/                 # sections (Header…Footer) + ThemeToggle
 ├── components/ui/              # button, card, badge, input, label, textarea, select, accordion
 ├── pages/
 │   ├── index.astro             # landing page
-│   ├── api/contact.ts          # POST /api/contact (prerender=false) → Brevo
+│   ├── api/contact.ts          # POST /api/contact (prerender=false) → Cloudflare Email Service
 │   ├── mentions-legales.astro
 │   └── confidentialite.astro
 └── lib/
     ├── config.ts               # constantes site (email, Discord, URL)
     ├── validation.ts           # validation formulaire (serveur + miroir client)
-    └── email.ts                # envoi Brevo (demande + confirmation)
+    └── email.ts                # envoi Cloudflare Email Service (demande + confirmation)
 ```
 
 ## À faire avant mise en production (AGENTS.md §11.2 — non bloquant)
 
 - [ ] **Lien Discord final** (invite du serveur) → `src/lib/config.ts` (`discordUrl`)
-- [ ] **Compte Brevo** + `BREVO_API_KEY` (secret Cloudflare) ; valider l'adresse « from » (SPF/DKIM)
+- [ ] **Cloudflare Email Service** : domaine `emenella.fr` on-boarded (Email Sending), plan
+  **Workers Paid** actif, `CLOUDFLARE_EMAIL_TOKEN` (secret, permission « Email Sending Write »)
+  + `CLOUDFLARE_ACCOUNT_ID` configurés sur le worker
 - [ ] **SIRET** → compléter `src/pages/mentions-legales.astro` après immatriculation
 - [ ] **Enregistrements DNS** chez Cloudflare : CNAME → worker `landingpage-emenella` (apex + www), MX O2Switch, TXT SPF/DKIM/DMARC ; custom domain `emenella.fr` sur le worker
 - [ ] **CI** : secret `CLOUDFLARE_API_TOKEN` dans le dépôt GitHub

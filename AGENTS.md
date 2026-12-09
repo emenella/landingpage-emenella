@@ -23,6 +23,10 @@ Consult these guides before working on related tasks:
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
 
+## Conventions
+
+- **Messages d'erreur en anglais.** Tous les messages d'erreur — côté serveur (`throw new Error`, `console.error/warn/info`, réponses API) et côté utilisateur (validation du formulaire) — sont rédigés en anglais. Le reste du contenu (texte du site, emails, messages de succès) reste en français.
+
 ---
 
 # Projet — Landing page « Emenella » (cahier des charges)
@@ -35,7 +39,7 @@ Consult these guides before working on related tasks:
 - `src/` contient uniquement les fichiers du starter (`assets/`, `components/`, `layouts/`, `pages/`, `styles/`). La page doit être construite à partir de zéro selon ce document.
 - Aucun serveur de production, pas encore de CI/CD, pas encore de pages légales.
 
-**Infrastructure confirmée (v1.2)** : site sur **Cloudflare Pages** · enregistrement du domaine + boîte mail **O2Switch** (`contact@emenella.fr`) · **DNS** géré par **Cloudflare** (redirection DNS) · envoi du formulaire via **API d'email transactionnel (Brevo, défaut)**.
+**Infrastructure confirmée (v1.2)** : site sur **Cloudflare Pages** · enregistrement du domaine + boîte mail **O2Switch** (`contact@emenella.fr`) · **DNS** géré par **Cloudflare** (redirection DNS) · envoi du formulaire via **Cloudflare Email Service** (API REST).
 
 ## 1. Contexte
 
@@ -198,7 +202,7 @@ Règles d'affichage :
 - `Besoin` = `select` (`Mise en ligne` / `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` / `Landing page` / `WordPress` / `Autre`) + textarea libre.
 - **Bouton** : `Envoyer ma demande`
 - **Anti-spam** : honeypot (champ caché) + validation serveur.
-- **Confirmation** : message affiché immédiatement (`Merci ! Votre demande est bien envoyée. Je reviens vers vous sous 48 h.`) + email de confirmation au client (envoi via **Brevo**, cf. §7.3).
+- **Confirmation** : message affiché immédiatement (`Merci ! Votre demande est bien envoyée. Je reviens vers vous sous 48 h.`) + email de confirmation au client (envoi via **Cloudflare Email Service**, cf. §7.3).
 - **Visuel** : carte centrée.
 
 ### 5.11 Footer
@@ -235,8 +239,8 @@ Règles d'affichage :
 - **RGPD** : case de consentement **obligatoire** (H19) :
   > `J'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (cf. politique de confidentialité). Durée de conservation : 6 mois.`
 - **Anti-spam** : **honeypot** (champ caché) + validation serveur ; **pas de reCAPTCHA** (H15).
-- **Envoi** : endpoint Astro (`POST /api/contact`, `prerender=false`) → **API d'email transactionnel (Brevo, défaut)** → destinataire **`contact@emenella.fr`** (boîte O2Switch) ; **confirmation écrite** : message affiché immédiatement + email au client.
-- **Note d'infrastructure** : Cloudflare Pages est serverless → **pas de SMTP brut**. L'envoi passe par l'API transactionnelle (Brevo par défaut). L'adresse « from » est à valider (défaut : `contact@emenella.fr` avec SPF/DKIM, ou une adresse dédiée).
+- **Envoi** : endpoint Astro (`POST /api/contact`, `prerender=false`) → **API REST du Cloudflare Email Service** → destinataire **`contact@emenella.fr`** (boîte O2Switch) ; **confirmation écrite** : message affiché immédiatement + email au client.
+- **Note d'infrastructure** : le site est serverless → **pas de SMTP brut**. L'envoi passe par l'API REST du Cloudflare Email Service (token dédié, permission « Email Sending Write »). Le domaine `emenella.fr` doit être on-boarded dans Email Sending — le dashboard Cloudflare crée alors automatiquement les enregistrements DNS d'envoi sur le sous-domaine `cf-bounce.*` (aucun conflit avec le MX/SPF racine d'O2Switch). L'adresse « from » : `contact@emenella.fr`. **Plan Workers Paid requis** (le plan free n'accepte que des destinataires « vérifiés » ; l'email de confirmation part vers l'adresse du visiteur).
 - **Validation** : messages d'erreur en `#d01313` ; succès en vert/primaire.
 
 ### 7.4 Hébergement & déploiement
@@ -245,7 +249,8 @@ Règles d'affichage :
 - **Enregistrements DNS (chez Cloudflare)** :
   - `CNAME`/`A` → site Cloudflare Pages (apex `emenella.fr` + `www`)
   - `MX` → serveurs mail **O2Switch**
-  - `TXT` (SPF/DKIM/DMARC) → mail O2Switch (+ l'API transactionnelle si usage)
+  - `TXT` (SPF/DKIM/DMARC) → mail O2Switch
+  - `TXT`/`MX` sur `cf-bounce.*` → **auto-crées par Cloudflare** à l'onboarding Email Sending (envoi des emails du formulaire)
 - **CI/CD** : **GitHub Actions** → `lint → build → deploy` (déploiement Cloudflare Pages).
 
 ### 7.5 SEO
@@ -269,7 +274,7 @@ landingpage-emenella/
 ├── package.json
 ├── tsconfig.json
 ├── tailwind.config.mjs
-├── .env.example                 # Brevo (email) / Plausible / Discord
+├── .env.example                 # Cloudflare email (REST) / Plausible / Discord
 ├── public/
 │   ├── favicon.svg
 │   └── robots.txt
@@ -297,7 +302,7 @@ landingpage-emenella/
 │   │   ├── mentions-legales.astro
 │   │   └── confidentialite.astro
 │   ├── lib/
-│   │   ├── email.ts             # envoi via API transactionnelle (Brevo)
+│   │   ├── email.ts             # envoi via Cloudflare Email Service (REST)
 │   │   └── validation.ts        # règles + honeypot
 │   └── styles/
 │       └── global.css
@@ -331,7 +336,7 @@ landingpage-emenella/
 
 ### 8.5 Checklist de mise en ligne
 - [ ] Domaine `emenella.fr` (O2Switch) + DNS Cloudflare (CNAME Pages, MX O2Switch, SPF/DKIM) + **HTTPS** actif
-- [ ] Boîte mail `contact@emenella.fr` (O2Switch) opérationnelle ; compte **Brevo** + clé API configurés
+- [ ] Boîte mail `contact@emenella.fr` (O2Switch) opérationnelle ; **Cloudflare Email Service** on-boarded (domaine), plan Workers Paid, token « Email Sending Write » + compte ID configurés
 - [ ] CI/CD GitHub Actions déployant sans erreur
 - [ ] Formulaire testé en réel (email bien reçu + confirmation affichée)
 - [ ] Honeypot testé (un bot « passe » → rejeté)
@@ -396,7 +401,7 @@ landingpage-emenella/
 | H13 | #2954d7 primaire · #eade46 CTA · #d01313 validation | Valeur par défaut |
 | H14 | Plausible, pas de bandeau cookies | Valeur par défaut |
 | H15 | Honeypot + validation serveur, pas de reCAPTCHA | Valeur par défaut |
-| H16 | Endpoint Astro → **API transactionnelle (Brevo)** → `contact@emenella.fr` ; confirmation affichée + email | ✅ Confirmé (Brevo = défaut, à confirmer) |
+| H16 | Endpoint Astro → **Cloudflare Email Service (REST)** → `contact@emenella.fr` ; confirmation affichée + email | ✅ Confirmé (décision Erwan, déc. 2026) |
 | H17 | **Cloudflare Pages (site) + O2Switch (domaine + mail) + Cloudflare (DNS)** ; GH Actions | ✅ Confirmé |
 | H18 | Lighthouse ≥ 90 (4 canaux), mobile + desktop | Valeur par défaut |
 
@@ -415,7 +420,7 @@ landingpage-emenella/
 |---|---|
 | Contact | Email `contact@emenella.fr` + **Discord** (serveur de suivi clients, handle `emenella`) — pas de téléphone |
 | Hébergement | Site sur **Cloudflare Pages** ; domaine + boîte mail via **O2Switch** ; **DNS** via **Cloudflare** (redirection DNS) |
-| Envoi formulaire | Endpoint Astro → **API transactionnelle (Brevo, défaut)** → `contact@emenella.fr` |
+| Envoi formulaire | Endpoint Astro → **Cloudflare Email Service (API REST)** → `contact@emenella.fr` (Workers Paid requis) |
 | Preuves | **2 sites WordPress livrés (anonymisés)** + les 4 garanties |
 | Statut juridique | **Micro-entreprise (en cours de création)** — SIRET à compléter |
 | Maintenance | 2 formules confirmées : **40 €/4 h + 90 €/8 h** |
@@ -429,7 +434,7 @@ Hypothèses passant à ✅ : **H6, H10, H12, H16, H17, H20**.
 ### 11.2 À fournir / valider avant mise en production (non bloquant — valeurs par défaut appliquées)
 1. **Lien Discord final** (invite serveur ou DM) pour les CTA — à brancher une fois le serveur créé.
 2. **Fichier photo** d'Erwan (portrait, fond neutre) — à fournir, puis optimisé.
-3. **Compte Brevo** + clé API + choix de l'adresse « from » (`contact@emenella.fr` ou dédiée) — à fournir.
+3. **Cloudflare Email Service** — onboarding du domaine `emenella.fr` (Email Sending), plan **Workers Paid** actif, token API « Email Sending Write » + compte ID à configurer sur le worker (secret `CLOUDFLARE_EMAIL_TOKEN` + var `CLOUDFLARE_ACCOUNT_ID`) — à fournir.
 4. **SIRET** — à coller dans les mentions légales une fois la micro-entreprise immatriculée (H20).
 5. **Durée de conservation RGPD** (défaut 6 mois, H19) — à valider.
 6. **Enregistrements DNS** — à créer chez Cloudflare (CNAME Pages, MX O2Switch, SPF/DKIM/DMARC).
