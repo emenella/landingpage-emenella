@@ -44,6 +44,11 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          # version pnpm de référence (cf. local) ; `packageManager` absent de
+          # package.json pour éviter que pnpm 12 n'enregistre ses binaires
+          # dans le lockfile
+          version: 12.16.1
 
       - name: Setup Node
         uses: actions/setup-node@v4
