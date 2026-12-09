@@ -52,6 +52,9 @@ Le site tourne sur le runtime `workerd` : les variables **runtime** se lisent vi
 | `EMAIL_API_URL` | `.dev.vars` (test local uniquement) | Pointer l'API vers un mock (`scripts/mock-cloudflare-email.mjs`) |
 | `PLAUSIBLE_DOMAIN`, Discord URL | `src/lib/config.ts` (valeurs stables de la marque) | Analytics / CTA Discord |
 
+**Staging / PR (previews)** : `CLOUDFLARE_EMAIL_TOKEN` (secret GitHub) et
+`CLOUDFLARE_ACCOUNT_ID` (variable GitHub) — cf. [Déploiement](#déploiement).
+
 - **Local** : créer `.dev.vars` à la racine (gitignored) — voir [.env.example](./.env.example)
   pour la liste et le mock : `node scripts/mock-cloudflare-email.mjs`.
 - **Production** : dans le dashboard Cloudflare (Workers → votre worker → Settings) :
@@ -99,9 +102,29 @@ src/
 - [ ] **SIRET** → compléter `src/pages/mentions-legales.astro` après immatriculation
 - [ ] **Enregistrements DNS** chez Cloudflare : CNAME → worker `landingpage-emenella` (apex + www), MX O2Switch, TXT SPF/DKIM/DMARC ; custom domain `emenella.fr` sur le worker
 - [ ] **CI** : secret `CLOUDFLARE_API_TOKEN` dans le dépôt GitHub
+- [ ] **CI (staging/PR)** : variable `CLOUDFLARE_ACCOUNT_ID` + secret `CLOUDFLARE_EMAIL_TOKEN`
+      dans le dépôt GitHub (Settings → Variables / Secrets)
 - [ ] Lighthouse ≥ 90 (Perf / A11y / Best / SEO) mobile + desktop sur le domaine final
 
 ## Déploiement
 
 GitHub Actions (`.github/workflows/deploy.yml`) : `lint (astro check) → build → deploy`
-via `wrangler deploy` (config générée dans `dist/server/wrangler.json`). Push sur `main` → production.
+via `wrangler` (config générée dans `dist/server/wrangler.json`).
+
+| Déclencheur | Cible | Résultat |
+|---|---|---|
+| push `main` | **production** (`wrangler deploy`) | `emenella.fr` (worker `landingpage-emenella`) |
+| push `staging` | **Worker Preview** `staging` | URL stable `staging-landingpage-emenella.<compte>.workers.dev`, `noindex` automatique, mise à jour à chaque push |
+| pull request | **Worker Preview** `pr-<n°>` | URL commentée dans la PR à l'ouverture/à chaque commit ; preview supprimée à la fermeture de la PR |
+
+Les **Worker Previews** (Cloudflare, open beta, wrangler ≥ 4.136.3) sont des environnements
+isolés sous le même worker que la prod : ils n'en héritent ni des variables, ni des secrets.
+Le CI (re)les fournit donc à chaque déploiement de preview :
+
+- **variable GitHub** `CLOUDFLARE_ACCOUNT_ID` (Settings → Variables) ;
+- **secret GitHub** `CLOUDFLARE_EMAIL_TOKEN` (Settings → Secrets) — même token dédié
+  « Email Sending Write » que la prod ;
+- `EMAIL_FROM` est passé en flag CLI (défaut durci dans `src/lib/email.ts`).
+
+Le routage **workers.dev** du worker doit rester activé dans le dashboard Cloudflare
+(Settings → Domains & Routes), sinon les preview URLs renverraient une erreur 1042.
