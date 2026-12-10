@@ -2,7 +2,14 @@
 import Accordion from './ui/accordion.astro';
 
 /** FAQ (AGENTS.md §5.8) : accordéon, 8 items, un seul ouvert à la fois. */
-const items = [
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  html?: boolean;
+}
+
+export const items: FaqItem[] = [
   {
     id: 'faq-1',
     question: 'Mes données et mon code sont-ils en sécurité ?',
@@ -53,6 +60,36 @@ const items = [
       'Paiement après devis validé, par virement ou carte (CB). Facture fournie. (Modalités exactes confirmées au devis.)',
   },
 ];
+
+/**
+ * JSON-LD FAQPage (AGENTS.md §7.5) — les réponses du schema sont du texte
+ * brut : on retire le HTML (balises, entités) des réponses de l'accordéon.
+ * L'IIFE évite la purge du helper par le compilateur Astro (variable top-level
+ * non utilisée dans le template).
+ */
+export const FAQ_PAGE_JSON_LD = (() => {
+  const toPlainText = (value: string): string =>
+    value
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .trim();
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: toPlainText(item.question),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: toPlainText(item.answer),
+      },
+    })),
+  };
+})();
 ---
 
 <section id="faq" class="bg-slate-50 py-20 dark:bg-slate-900/40 md:py-24" aria-labelledby="faq-titre">
