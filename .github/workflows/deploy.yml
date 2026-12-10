@@ -174,3 +174,6 @@ jobs:
             URL stable, mise à jour à chaque commit de la branche source (toujours noindex)."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Ce job ne fait pas de checkout : on force le contexte repo pour que
+          # `gh` n'aie pas besoin d'un dépôt git local (fatal: not a git repo).
+          GH_REPO: ${{ github.repository }}
