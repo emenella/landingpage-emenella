@@ -6,7 +6,7 @@
  *
  * - validation serveur + honeypot (src/lib/validation.ts)
  * - envoi via l'API REST du Cloudflare Email Service → contact@emenella.fr (src/lib/email.ts)
- * - réponse JSON : { ok: true } | { ok: false, errors | message }
+ * - réponse JSON : { ok: true, reference } | { ok: false, errors | message }
  */
 export const prerender = false;
 
@@ -19,6 +19,18 @@ const json = (body: object, status = 200) =>
     status,
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });
+
+/**
+ * Référence de demande (ex. « DEV-2026-482 ») : sans persistance (serverless),
+ * l'unicité est au mieux — la référence voyage dans les deux emails (sujet + corps)
+ * et sert d'identifiant de suivi pour le client.
+ */
+const makeReference = (): string => {
+  const value = new Uint32Array(1);
+  crypto.getRandomValues(value);
+  const sequence = String(100 + (value[0] % 900));
+  return `DEV-${new Date().getFullYear()}-${sequence}`;
+};
 
 export async function POST({ request }: APIContext) {
   let payload: unknown;
@@ -43,8 +55,10 @@ export async function POST({ request }: APIContext) {
     return json({ ok: false, errors: errors as ContactErrors }, 400);
   }
 
+  const reference = makeReference();
+
   try {
-    await sendContactEmails(values);
+    await sendContactEmails(values, reference);
   } catch (error) {
     console.error('[contact] email send failed', error);
     return json(
@@ -53,8 +67,8 @@ export async function POST({ request }: APIContext) {
     );
   }
 
-  console.info(`[contact] quote request received: ${values.besoin} (${values.email})`);
-  return json({ ok: true });
+  console.info(`[contact] quote request received: ${reference} — ${values.besoin} (${values.email})`);
+  return json({ ok: true, reference });
 }
 
 export function GET() {

@@ -7,11 +7,12 @@ interface Props {
   description: string;
   /** URL relative ou absolue de la page (canonical / OG) */
   pageUrl?: string;
-  /** JSON-LD optionnel (ex. schema.org/ProfessionalService) */
-  jsonLd?: object;
+  /** JSON-LD optionnel (ex. schema.org/ProfessionalService, FAQPage) — un objet ou une liste */
+  jsonLd?: object | object[];
 }
 
-const { title, description, pageUrl = '/', jsonLd } = Astro.props;
+const { title, description, pageUrl = '/', jsonLd = [] } = Astro.props;
+const jsonLdList: object[] = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 const absoluteUrl = pageUrl.startsWith('http') ? pageUrl : `${SITE.url}${pageUrl}`;
 const ogImage = `${SITE.url}${SITE.ogImage}`;
 const isIndex = pageUrl === '/';
@@ -72,10 +73,10 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || SITE.url.replace(/^h
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     />
 
-    <!-- Données structurées (AGENTS.md §7.5) -->
-    {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    )}
+    <!-- Données structurées (AGENTS.md §7.5) — plusieurs blocs autorisés (ex. ProfessionalService + FAQPage) -->
+    {jsonLdList.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
 
     <!-- Analytics — Plausible, sans cookies, pas de bandeau (AGENTS.md §7.6) -->
     <script defer src="https://plausible.io/js/script.js" data-domain={plausibleDomain} />
@@ -90,5 +91,27 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || SITE.url.replace(/^h
       Aller au contenu
     </a>
     <slot />
+
+    <!--
+      Tracking Plausible par événements (KPI AGENTS.md §2 : conversion visiteur → formulaire).
+      Délégation unique : tout élément <a>/<button> porteur de data-track déclenche son event ;
+      data-track-source fournit un contexte (header, hero, final, offre…). L'événement de
+      conversion « devis_submit » est émis par ContactForm.astro après un envoi validé.
+    -->
+    <script>
+      type PlausibleFn = (event: string, options?: { props?: Record<string, string> }) => void;
+      const plausible = () =>
+        (window as unknown as { plausible?: PlausibleFn }).plausible;
+
+      document.addEventListener('click', (event) => {
+        const target = (event.target as Element | null)?.closest<HTMLElement>('[data-track]');
+        if (!target) return;
+        const eventName = target.dataset.track;
+        if (!eventName) return;
+        plausible()?.(eventName, target.dataset.trackSource
+          ? { props: { source: target.dataset.trackSource } }
+          : undefined);
+      });
+    </script>
   </body>
 </html>

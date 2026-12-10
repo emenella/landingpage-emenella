@@ -27,13 +27,17 @@ const ok = 'text-emerald-400';
         je m'occupe de la technique — 100&nbsp;% à distance, 100&nbsp;% par écrit.
       </p>
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button href="#devis" size="lg">Demander un devis</Button>
+        <Button href="#devis" size="lg" dataTrack="cta_devis" dataTrackSource="hero">
+          Demander un devis
+        </Button>
         <Button
           href={SITE.discordUrl}
           target="_blank"
           rel="noopener noreferrer"
           variant="ghost-dark"
           size="lg"
+          dataTrack="cta_discord"
+          dataTrackSource="hero"
         >
           Me contacter sur Discord
         </Button>

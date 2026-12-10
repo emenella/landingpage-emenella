@@ -41,7 +41,13 @@ const nav = [
         ))}
       </ul>
       <ThemeToggle />
-      <Button href={`${anchorPrefix}#devis`} size="sm" classList={['ml-1 sm:ml-2'].join(' ')}>
+      <Button
+        href={`${anchorPrefix}#devis`}
+        size="sm"
+        classList={['ml-1 sm:ml-2'].join(' ')}
+        dataTrack="cta_devis"
+        dataTrackSource="header"
+      >
         Demander un devis
       </Button>
     </nav>

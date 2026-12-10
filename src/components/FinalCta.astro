@@ -18,13 +18,17 @@ import { SITE } from '@/lib/config';
       sans engagement.
     </p>
     <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-      <Button href="#devis" size="lg">Demander mon devis</Button>
+      <Button href="#devis" size="lg" dataTrack="cta_devis" dataTrackSource="final">
+        Demander mon devis
+      </Button>
       <Button
         href={SITE.discordUrl}
         target="_blank"
         rel="noopener noreferrer"
         variant="ghost-dark"
         size="lg"
+        dataTrack="cta_discord"
+        dataTrackSource="final"
       >
         Ou discuter sur Discord
       </Button>

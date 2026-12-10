@@ -20,6 +20,8 @@ const {
   target,
   rel,
   ariaLabel,
+  dataTrack,
+  dataTrackSource,
   classList = [],
   children,
 }: {
@@ -33,6 +35,10 @@ const {
   target?: string;
   rel?: string;
   ariaLabel?: string;
+  /** Événement Plausible émis au clic (délégation BaseLayout) — ex. « cta_devis » */
+  dataTrack?: string;
+  /** Contexte de l'événement — ex. « header », « hero », « final » */
+  dataTrackSource?: string;
   classList?: string[];
   children?: any;
 } = Astro.props;
@@ -64,11 +70,29 @@ const cls = [base, variants[variant], sizes[size], ...classList];
 
 {
   href ? (
-    <a href={href} id={id} target={target} rel={rel} aria-label={ariaLabel} class={cls.join(' ')}>
+    <a
+      href={href}
+      id={id}
+      target={target}
+      rel={rel}
+      aria-label={ariaLabel}
+      data-track={dataTrack}
+      data-track-source={dataTrackSource}
+      class={cls.join(' ')}
+    >
       <slot>{children}</slot>
     </a>
   ) : (
-    <button type={type} id={id} name={name} disabled={disabled} aria-label={ariaLabel} class={cls.join(' ')}>
+    <button
+      type={type}
+      id={id}
+      name={name}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      data-track={dataTrack}
+      data-track-source={dataTrackSource}
+      class={cls.join(' ')}
+    >
       <slot>{children}</slot>
     </button>
   )
