@@ -9,8 +9,7 @@
 # - push `staging` → Worker Preview « staging » : URL stable
 #   `staging-landingpage-emenella.<compte>.workers.dev` (noindex auto),
 #   mise à jour à chaque push
-# - pull request (cible `staging`) → Worker Preview « pr-<n°> » : URL commentée
-#   dans la PR, supprimée à la fermeture — gate avant merge vers staging
+#   (Les previews de PR vivent dans `deploy-pr.yml`.)
 #
 # Prérequis GitHub (settings du repo) :
 # - variable  `CLOUDFLARE_ACCOUNT_ID`  (ID du compte Cloudflare)
@@ -21,13 +20,9 @@ name: Deploy (staging)
 on:
   push:
     branches: [staging]
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches: [staging]
 
 permissions:
   contents: read
-  pull-requests: write
   deployments: write
 
 concurrency:
@@ -102,56 +97,3 @@ jobs:
           wranglerVersion: "4.171.1"
           command: preview --name staging --config dist/server/wrangler.json --var EMAIL_FROM=contact@emenella.fr --var CLOUDFLARE_ACCOUNT_ID=${{ vars.CLOUDFLARE_ACCOUNT_ID }} --secrets-file ${{ runner.temp }}/cf-secrets.env
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
-  deploy-preview:
-    name: Deploy PR preview
-    needs: build
-    # PRs internes uniquement (les PRs de fork n'ont pas accès aux secrets)
-    if: |
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download dist
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-
-      - name: Delete preview (PR closed)
-        if: github.event.action == 'closed'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.171.1"
-          command: preview delete --name pr-${{ github.event.pull_request.number }} --config dist/server/wrangler.json
-
-      - name: Write secrets file
-        if: github.event.action != 'closed'
-        run: printf 'CLOUDFLARE_EMAIL_TOKEN=%s\n' "$CLOUDFLARE_EMAIL_TOKEN" > "$RUNNER_TEMP/cf-secrets.env"
-        env:
-          CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
-
-      - name: Deploy preview (PR)
-        id: preview
-        if: github.event.action != 'closed'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.171.1"
-          command: preview --name pr-${{ github.event.pull_request.number }} --config dist/server/wrangler.json --var EMAIL_FROM=contact@emenella.fr --var CLOUDFLARE_ACCOUNT_ID=${{ vars.CLOUDFLARE_ACCOUNT_ID }} --secrets-file ${{ runner.temp }}/cf-secrets.env
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Comment PR with preview URL
-        if: github.event.action != 'closed'
-        run: |
-          gh pr comment "${{ github.event.pull_request.number }}" \
-            --body "🔎 **Preview** : ${{ steps.preview.outputs.preview-url }}
-            URL stable, mise à jour à chaque commit de la branche source (toujours noindex)."
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Ce job ne fait pas de checkout : on force le contexte repo pour que
-          # `gh` n'aie pas besoin d'un dépôt git local (fatal: not a git repo).
-          GH_REPO: ${{ github.repository }}
