@@ -7,8 +7,8 @@
 #
 # Environnements :
 # - push `main` → production (worker `landingpage-emenella`, emenella.fr)
-#   Le flux d'arrivée passe par staging : PR → preview → merge staging →
-#   merge main (cf. `deploy-staging.yml` pour les previews).
+#   Le flux d'arrivée passe par staging : PR → preview (`deploy-pr.yml`) →
+#   merge staging (`deploy-staging.yml`) → merge main.
 #
 # Prérequis GitHub (settings du repo) :
 # - variable  `CLOUDFLARE_ACCOUNT_ID`  (ID du compte Cloudflare)
