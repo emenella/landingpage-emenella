@@ -1,0 +1,86 @@
+# CI/CD — AGENTS.md §7.4 : lint → build → deploy (Cloudflare)
+#
+# Déploiement Cloudflare Workers (assets statiques) — successeur de Cloudflare
+# Pages : le domaine emenella.fr, le HTTPS et le CDN restent identiques.
+# (@astrojs/cloudflare v14 a supprimé le support de Pages : le déploiement se
+# fait via wrangler sur la config générée par le build, dist/server/wrangler.json.)
+#
+# Environnements :
+# - push `main` → production (worker `landingpage-emenella`, emenella.fr)
+#   Le flux d'arrivée passe par staging : PR → preview → merge staging →
+#   merge main (cf. `deploy-staging.yml` pour les previews).
+#
+# Prérequis GitHub (settings du repo) :
+# - variable  `CLOUDFLARE_ACCOUNT_ID`  (ID du compte Cloudflare)
+# - secret    `CLOUDFLARE_API_TOKEN`    (déploiements wrangler)
+name: Deploy (main)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Lint & build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          # version pnpm de référence (cf. local) ; `packageManager` absent de
+          # package.json pour éviter que pnpm 12 n'enregistre ses binaires
+          # dans le lockfile
+          version: 12.16.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (astro check)
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy (Cloudflare)
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Deploy with Wrangler
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.171.1"
+          command: deploy --config dist/server/wrangler.json
