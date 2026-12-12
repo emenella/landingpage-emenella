@@ -8,7 +8,7 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
-Package manager : **pnpm** (scripts `dev`, `build`, `preview`, `astro`).
+Package manager : **pnpm** (scripts `dev`, `build`, `preview`, `astro`, `check:data`, `schema`).
 
 ## Documentation
 
@@ -26,6 +26,45 @@ Consult these guides before working on related tasks:
 ## Conventions
 
 - **Messages d'erreur en anglais.** Tous les messages d'erreur — côté serveur (`throw new Error`, `console.error/warn/info`, réponses API) et côté utilisateur (validation du formulaire) — sont rédigés en anglais. Le reste du contenu (texte du site, emails, messages de succès) reste en français.
+
+## Architecture — pages pilotées par des données
+
+Les pages sont assemblées depuis des **fichiers de données JSON** validés au build par le schéma partagé **`packages/site-kit`** (`@emenella/site-kit`). Modifier une page = modifier son JSON — jamais les composants.
+
+```
+src/content/pages/{lang}/{slug}.json  →  SEO + liste ordonnée de blocs   (1 page = 1 fichier)
+src/content/site/{lang}.json          →  habillage partagé (marque, nav, CTA header, contact, footer)
+```
+
+| Fichier de données | URL générée |
+|---|---|
+| `pages/fr/home.json` | `/` (`src/pages/index.astro`) |
+| `pages/fr/{slug}.json` | `/{slug}` (`src/pages/[slug].astro` — français = langue par défaut, sans préfixe) |
+| `pages/{lang}/{slug}.json` | `/{lang}/{slug}` (`src/pages/[lang]/[...slug].astro` — toute autre langue) |
+
+Un fichier JSON suffit pour créer une page : les routes découvrent les collections au build (`src/content.config.ts`, `glob` loader, schéma `PageDataSchema`). Les routes statiques (`.astro`) restent prioritaires : pages légales (`/mentions-legales`, `/confidentialite`), `/api/contact`, `/404`.
+
+**Scripts de validation** (à lancer après toute modification de données ou de schéma) :
+
+- `pnpm check:data` — valide les JSON contre le schéma + les références (valeurs `need` du formulaire, images dans `public/`). Erreurs lisibles avec le chemin exact du champ.
+- `pnpm schema` — régénère `docs/schema/` (`page.schema.json`, `site.schema.json`, `blocks.md`), la référence donnée aux IA.
+- `pnpm build` — assemble le site ; casse si un bloc inconnu ou un champ invalide.
+
+Guide complet (prompt standard, boucle de vérification, ajout d'une langue) : **`docs/AI-EDITING.md`**.
+
+### Ajouter un type de bloc
+
+Trois endroits, dans cet ordre :
+
+1. **Schéma + documentation** dans `packages/site-kit/src/` :
+   - `blocks.ts` — `export const XxxBlockSchema = z.object({ type: z.literal('xxx'), ... })` ; l'ajouter à l'union `BlockSchema` (discriminée sur `type`) à la fin du fichier.
+   - `docs.ts` — ajouter une entrée à `BLOCK_DOCS` (`type`, `summary`, `example` : un exemple JSON valide minimal).
+2. **Composant d'affichage** dans `src/components/blocks/` : `xxx.astro`, props `{ data: XxxBlock }` — composants « purs » : aucun accès aux données globales, style cohérent avec les blocs existants.
+3. **Rendu** dans `src/blocks/BlockRenderer.astro` : ajouter le `case 'xxx':` du `switch` (exhaustif — le `never` vérifie que tout le monde a été couvert).
+
+Puis : `pnpm check:data && pnpm schema && pnpm build` et, si le contenu existant est impacté, un diff HTML (`scripts/diff-html.mjs <snapshot>/`).
+
+Le cas `contact` est particulier : `ContactForm.astro` porte la logique du formulaire (validation, honeypot, endpoint) — le JSON ne pilote que le titre, le sous-titre et l'`id`.
 
 ---
 
@@ -198,8 +237,9 @@ Règles d'affichage :
 - **Objectif** : capter la demande de devis (KPI).
 - **H2** : `Demander un devis`
 - **Sous-titre** : `Réponse écrite sous 48 h. Sans engagement.`
-- **Champs minimum** : `Nom`, `Email`, **`Lien du projet`**, **`Besoin`** (liste + libre), + case RGPD obligatoire.
-- `Besoin` = `select` (`Mise en ligne` / `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` / `Landing page` / `WordPress` / `Autre`) + textarea libre.
+- **Champs minimum** : `Email`, **`Besoin`** (liste), + case RGPD obligatoire.
+- `Besoin` = `select` (`Mise en ligne` / `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` / `Landing page` / `WordPress` / `Autre`).
+- **Champ conditionnel au besoin** : `Lien du projet` (input) pour `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` ; `Description du projet` (textarea libre) pour `Mise en ligne` / `Landing page` / `WordPress` / `Autre`.
 - **Bouton** : `Envoyer ma demande`
 - **Anti-spam** : honeypot (champ caché) + validation serveur.
 - **Confirmation** : message affiché immédiatement (`Merci ! Votre demande est bien envoyée. Je reviens vers vous sous 48 h.`) + email de confirmation au client (envoi via **Cloudflare Email Service**, cf. §7.3).
@@ -235,7 +275,7 @@ Règles d'affichage :
 - Images optimisées (aucune photo : uniquement SVG/favicon), pas de JS non nécessaire, pas de font bloquante (`font-display: swap`).
 
 ### 7.3 Formulaire de contact
-- **Champs minimum** : `nom`, `email`, `lien du projet`, `besoin` (liste + libellé libre).
+- **Champs minimum** : `email`, `besoin` (liste), `lien du projet` ou `description` (selon le besoin, cf. §5.10).
 - **RGPD** : case de consentement **obligatoire** (H19) :
   > `J'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (cf. politique de confidentialité). Durée de conservation : 6 mois.`
 - **Anti-spam** : **honeypot** (champ caché) + validation serveur ; **pas de reCAPTCHA** (H15).

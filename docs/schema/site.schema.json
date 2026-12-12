@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "brand": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Nom de la marque (logo, <title>, copyright)."
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Nom du porteur (footer, pages légales)."
+        }
+      },
+      "required": [
+        "name",
+        "owner"
+      ],
+      "additionalProperties": false
+    },
+    "urls": {
+      "type": "object",
+      "properties": {
+        "site": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL absolue du site, ex. 'https://emenella.fr'."
+        },
+        "ogImage": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/.*",
+          "description": "Chemin de l’image sociale dans public/, ex. /og-image.png."
+        },
+        "plausibleDomain": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Domaine analytics Plausible (sans schéma), ex. emenella.fr."
+        }
+      },
+      "required": [
+        "site",
+        "ogImage",
+        "plausibleDomain"
+      ],
+      "additionalProperties": false
+    },
+    "contact": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "description": "Adresse e-mail de contact."
+        },
+        "discordUrl": {
+          "description": "Invite du serveur Discord (CTA de contact).",
+          "type": "string",
+          "format": "uri"
+        },
+        "discordHandle": {
+          "description": "Handle Discord (affichage).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "additionalProperties": false
+    },
+    "nav": {
+      "minItems": 0,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Ancre (#offres) ou lien de page."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Libellé du lien."
+          }
+        },
+        "required": [
+          "href",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Navigation du header (liens ancres ou pages)."
+    },
+    "headerCta": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Texte du bouton."
+        },
+        "href": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Lien : URL absolue, ancre interne (#devis) ou mailto:…"
+        },
+        "variant": {
+          "default": "primary",
+          "description": "Variante visuelle (primary = accent CTA).",
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "outline",
+            "ghost",
+            "ghost-dark"
+          ]
+        },
+        "external": {
+          "default": false,
+          "description": "true = ouvre dans un nouvel onglet (target=\"_blank\" + rel=\"noopener\").",
+          "type": "boolean"
+        },
+        "track": {
+          "description": "Nom d’événement analytics, ex. « cta_devis ».",
+          "type": "string"
+        },
+        "trackSource": {
+          "description": "Contexte de l’événement, ex. « hero », « header », « final ».",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "href",
+        "variant",
+        "external"
+      ],
+      "additionalProperties": false,
+      "description": "Bouton d’action du header, ex. « Demander un devis »."
+    },
+    "footer": {
+      "type": "object",
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Ligne de positionnement du footer (après le nom du porteur)."
+        },
+        "links": {
+          "minItems": 0,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "href": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Ancre ou lien de page."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Libellé du lien."
+              }
+            },
+            "required": [
+              "href",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Liens du footer (ancres, pages légales…)."
+        }
+      },
+      "required": [
+        "tagline",
+        "links"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "brand",
+    "urls",
+    "contact",
+    "nav",
+    "headerCta",
+    "footer"
+  ],
+  "additionalProperties": false
+}

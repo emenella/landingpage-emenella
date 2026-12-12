@@ -1,57 +1,42 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
-import Hero from '@/components/Hero.astro';
-import Problem from '@/components/Problem.astro';
-import Solution from '@/components/Solution.astro';
-import Offers from '@/components/Offers.astro';
-import Process from '@/components/Process.astro';
-import Proof from '@/components/Proof.astro';
-import Faq, { FAQ_PAGE_JSON_LD } from '@/components/Faq.astro';
-import FinalCta from '@/components/FinalCta.astro';
-import ContactForm from '@/components/ContactForm.astro';
 import Footer from '@/components/Footer.astro';
-import { SITE } from '@/lib/config';
+import BlockRenderer from '@/blocks/BlockRenderer.astro';
+import { faqJsonLd } from '@/lib/jsonld';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: SITE.name,
-  url: SITE.url,
-  email: SITE.email,
-  description:
-    'Mise en ligne, DevOps (CI/CD, sauvegardes, maintenance) et sauvetage de projets créés avec des outils d\u2019IA (Lovable, Bolt, Cursor) — 100 % à distance, 100 % par écrit.',
-  areaServed: 'World',
-  address: { '@type': 'PostalAddress', addressCountry: 'FR' },
-  founder: { '@type': 'Person', name: SITE.owner },
-  priceRange: '100 € – 700 €',
-  knowsAbout: [
-    'Déploiement Cloudflare',
-    'CI/CD',
-    'Sauvegardes',
-    'Mise en ligne de projets Lovable, Bolt, Cursor',
-    'WordPress',
-  ],
-};
+/**
+ * Page d'accueil — pilotée par les données :
+ * - contenu : src/content/pages/fr/home.json (SEO + liste de blocs, validée au build) ;
+ * - habillage : src/content/site/fr.json (marque, navigation, contact, footer).
+ * Le JSON-LD « FAQPage » est généré depuis le bloc « faq » (pas dupliqué dans le JSON).
+ */
+const [home] = await getCollection('pages', ({ id }) => id === 'fr/home');
+const [site] = await getCollection('site', ({ id }) => id === 'fr');
+
+if (!home || !site) {
+  // Normalement impossible : les collections sont validées au build (schéma strict).
+  throw new Error('Données d\u2019accueil manquantes (src/content/pages/fr/home.json, src/content/site/fr.json).');
+}
+
+const jsonLd = [
+  ...(home.data.jsonLd ?? []),
+  ...home.data.blocks.filter((b) => b.type === 'faq').map((faq) => faqJsonLd(faq)),
+];
 ---
 
 <BaseLayout
-  title=""
-  description="Votre projet IA est prêt ? Je le mets en ligne, le sécurise et l'entretiens — DevOps, CI/CD, sauvegardes, maintenance. Devis sous 48 h, sans engagement."
+  title={home.data.title}
+  description={home.data.description}
+  lang="fr"
   pageUrl="/"
-  jsonLd={[jsonLd, FAQ_PAGE_JSON_LD]}
+  jsonLd={jsonLd}
+  site={site.data}
 >
-  <Header />
+  <Header site={site.data} />
   <main id="contenu">
-    <Hero />
-    <Problem />
-    <Solution />
-    <Offers />
-    <Process />
-    <Proof />
-    <Faq />
-    <FinalCta />
-    <ContactForm />
+    <BlockRenderer blocks={home.data.blocks} />
   </main>
-  <Footer />
+  <Footer site={site.data} />
 </BaseLayout>
