@@ -84,11 +84,15 @@ async function cfSend(params: {
  * Envoie :
  * 1. la demande complète à contact@emenella.fr (Reply-To = email du client) ;
  * 2. la confirmation écrite au client (« réponse sous 48 h »).
+ *
+ * `reference` (ex. « DEV-2026-482 ») identifie la demande : sujet du mail interne
+ * + corps du mail de confirmation (le client peut la citer dans ses réponses).
  */
-export async function sendContactEmails(v: ContactValues): Promise<void> {
-  const subject = `Nouvelle demande de devis — ${v.besoin} — ${v.nom}`;
+export async function sendContactEmails(v: ContactValues, reference: string): Promise<void> {
+  const subject = `[${reference}] Nouvelle demande de devis — ${v.besoin} — ${v.nom}`;
 
   const lines = [
+    `Référence : ${reference}`,
     `Nom : ${v.nom}`,
     `Email : ${v.email}`,
     `Lien du projet : ${v.lien || '(aucun)'}`,
@@ -101,7 +105,7 @@ export async function sendContactEmails(v: ContactValues): Promise<void> {
   ];
 
   const htmlRequest = [
-    '<h2>Nouvelle demande de devis</h2>',
+    `<h2>Nouvelle demande de devis <small>(${escapeHtml(reference)})</small></h2>`,
     `<p><strong>${escapeHtml(v.nom)}</strong> &lt;${escapeHtml(v.email)}&gt;</p>`,
     `<p><strong>Lien du projet :</strong> ${
       v.lien ? `<a href="${escapeHtml(v.lien)}">${escapeHtml(v.lien)}</a>` : '(aucun)'
@@ -113,7 +117,7 @@ export async function sendContactEmails(v: ContactValues): Promise<void> {
 
   const htmlConfirm = [
     `<p>Bonjour ${escapeHtml(v.nom)},</p>`,
-    '<p>Merci pour votre demande de devis. Elle est bien envoyée.</p>',
+    `<p>Merci pour votre demande de devis. Elle est bien envoyée sous la référence <strong>${escapeHtml(reference)}</strong> — citez-la dans vos réponses.</p>`,
     '<p>Je reviens vers vous <strong>sous 48 h</strong> par écrit, avec un devis clair et sans engagement.</p>',
     '<p>— Erwan Menella (Emenella)</p>',
     '<p style="font-size:12px;color:#64748b">Cet email est la confirmation de votre demande envoyée sur emenella.fr. Aucune action n\u2019est requise.</p>',
@@ -129,9 +133,9 @@ export async function sendContactEmails(v: ContactValues): Promise<void> {
     }),
     cfSend({
       to: v.email,
-      subject: 'Votre demande de devis est bien envoyée — Emenella',
+      subject: `Votre demande de devis ${reference} est bien envoyée — Emenella`,
       html: htmlConfirm,
-      text: `Bonjour ${v.nom},\n\nMerci pour votre demande de devis. Elle est bien envoyée.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
+      text: `Bonjour ${v.nom},\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
     }),
   ]);
 }

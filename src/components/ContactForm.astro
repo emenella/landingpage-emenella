@@ -53,13 +53,31 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
           </svg>
           <div>
             <p class="font-semibold text-emerald-800 dark:text-emerald-200">
-              Merci ! Votre demande est bien envoyée.
+              Merci ! Votre demande <span id="devis-reference"></span>est bien envoyée.
             </p>
             <p class="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
               Je reviens vers vous sous 48&nbsp;h.
             </p>
           </div>
         </div>
+        <!-- Prochaines étapes : la garantie « 48 h » devient concrète -->
+        <ol class="mt-4 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <li class="flex gap-2">
+            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">1.</span>
+            Réponse écrite sous 48&nbsp;h ouvrées (mail ou Discord).
+          </li>
+          <li class="flex gap-2">
+            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">2.</span>
+            Devis détaillé + calendrier, sans engagement.
+          </li>
+          <li class="flex gap-2">
+            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">3.</span>
+            Démarrage du travail dès validation du devis.
+          </li>
+        </ol>
+        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          Citez la référence dans vos réponses pour accélérer le suivi.
+        </p>
       </div>
 
       <!-- Erreur d'envoi globale -->
@@ -119,6 +137,8 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             classList={['mt-1.5'].join(' ')}
           />
           <p id="besoin-error" class={fieldError} hidden></p>
+          <!-- Pré-réglage via deep-link « Demander un devis » depuis une offre (#devis?besoin=…) -->
+          <p id="besoin-prefill" class={fieldHint} hidden aria-live="polite"></p>
         </div>
 
         <div>
@@ -185,6 +205,34 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       'WordPress',
       'Autre',
     ]);
+
+    const select = form.querySelector<HTMLSelectElement>('select[name="besoin"]');
+    const prefillHint = document.getElementById('besoin-prefill');
+
+    /**
+     * Deep-link « Demander un devis » depuis une offre (src/components/Offers.astro) :
+     * le besoin voyage dans le fragment « #devis?besoin=… » (aucun rechargement de page).
+     * Pré-sélectionne le select, affiche le hint, puis normalise l'URL à « #devis ».
+     */
+    const applyNeedPrefill = () => {
+      const hash = window.location.hash;
+      const queryIndex = hash.indexOf('?');
+      if (queryIndex === -1) return;
+      const need = new URLSearchParams(hash.slice(queryIndex + 1)).get('besoin');
+      if (!need || !NEEDS.has(need)) return;
+
+      if (select) select.value = need;
+      if (prefillHint) {
+        prefillHint.textContent = `Pré-réglé sur « ${need} » — changez librement si besoin.`;
+        prefillHint.hidden = false;
+      }
+      // Le navigateur n'a pas trouvé d'élément id « devis?besoin=… » : on scrolle nous-mêmes.
+      document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
+    };
+
+    window.addEventListener('hashchange', applyNeedPrefill);
+    applyNeedPrefill();
 
     const setFieldError = (id: string, message: string | null) => {
       const input = document.getElementById(id);
@@ -265,10 +313,18 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         });
         const payload = (await response.json().catch(() => null)) as {
           ok: boolean;
+          reference?: string;
           errors?: Record<string, string>;
         } | null;
 
         if (response.ok && payload?.ok) {
+          // Événement de conversion Plausible (goal « devis_submit »)
+          const plausible = (window as unknown as {
+            plausible?: (event: string, options?: { props: Record<string, string> }) => void;
+          }).plausible;
+          plausible?.('devis_submit', { props: { besoin: data.besoin } });
+          document.getElementById('devis-reference')!.textContent =
+            payload.reference ? ` (réf. ${payload.reference}) ` : ' ';
           form.classList.add('hidden');
           successBox?.classList.remove('hidden');
           successBox?.focus?.();
