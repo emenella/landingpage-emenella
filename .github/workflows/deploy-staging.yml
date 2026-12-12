@@ -72,33 +72,6 @@ jobs:
           path: dist
           if-no-files-found: error
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD:.github/workflows/deploy.yml
-  deploy:
-    name: Deploy (Cloudflare)
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - name: Download dist
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-
-      - name: Deploy with Wrangler
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.171.1"
-          command: deploy --config dist/server/wrangler.json
-
-=======
->>>>>>> 103ff87 (ci: split workflow into deploy-main (prod) and deploy-staging (staging + PR previews)):.github/workflows/deploy-staging.yml
->>>>>>> 81e77ef
   # Les Worker Previews n'héritent pas des vars/secrets du worker de prod :
   # on (re)les fournit à chaque déploiement de preview (--var + --secrets-file),
   # sans rien stocker de persistant côté Cloudflare. Le routage workers.dev du
