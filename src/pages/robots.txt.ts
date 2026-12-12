@@ -30,6 +30,9 @@ Allow: /
 Sitemap: ${sitemapUrl}
 `
     : `# Preview / Staging — indexation bloquée
+User-agent: SeollaBot
+Allow: /
+
 User-agent: *
 Disallow: /
 
