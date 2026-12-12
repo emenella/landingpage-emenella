@@ -1,252 +1,291 @@
 {
-  "title": "Emenella — Mise en ligne, DevOps & sauvetage de projets créés avec l’IA",
-  "description": "Emenella vous aide à mettre en ligne, sécuriser et entretenir vos projets créés avec l’IA (Lovable, Bolt, Cursor). Devis gratuit sous 48 h. 100 % du code à vous.",
+  "title": "Emenella — Création, mise en ligne et reprise de sites web",
+  "description": "Landing pages et sites WordPress pour TPE et entrepreneurs. Reprise de projets existants, hébergement et maintenance. Devis sous 48 h. 100 % du code à vous.",
   "jsonLd": [
     {
       "@context": "https://schema.org",
       "@type": "ProfessionalService",
       "name": "Emenella",
-      "url": "https://emenella.fr",
+      "image": "https://emenella.fr/og-image.png",
+      "description": "Création, mise en ligne et reprise de sites web pour TPE et entrepreneurs.",
+      "priceRange": "€€",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "FR"
+      },
       "email": "contact@emenella.fr",
-      "description": "Mise en ligne, DevOps (CI/CD, sauvegardes, maintenance) et sauvetage de projets créés avec des outils d’IA (Lovable, Bolt, Cursor) — 100 % à distance, 100 % par écrit.",
-      "areaServed": "World",
-      "address": { "@type": "PostalAddress", "addressCountry": "FR" },
-      "founder": { "@type": "Person", "name": "Erwan Menella" },
-      "priceRange": "100 € – 700 €",
-      "knowsAbout": [
-        "Déploiement Cloudflare",
-        "CI/CD",
-        "Sauvegardes",
-        "Mise en ligne de projets Lovable, Bolt, Cursor",
-        "WordPress"
-      ]
+      "url": "https://emenella.fr",
+      "founder": {
+        "@type": "Person",
+        "name": "Erwan Menella",
+        "alumniOf": "École 42"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Services Emenella",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Landing page",
+              "description": "1-2 pages, responsive, formulaire, SEO de base"
+            },
+            "price": "300",
+            "priceCurrency": "EUR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Site WordPress",
+              "description": "4-5 pages, thème standard, sécurité, formation"
+            },
+            "price": "400",
+            "priceCurrency": "EUR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "Reprise de projet",
+              "description": "Audit + correctifs + 1er déploiement"
+            },
+            "price": "100",
+            "priceCurrency": "EUR"
+          }
+        ]
+      }
     }
   ],
   "blocks": [
     {
       "type": "hero",
+      "id": "accueil",
       "heading": {
-        "line1": "Votre projet est prêt.",
-        "line2": "Sa mise en ligne, non."
+        "line1": "Votre site web, de l'idée",
+        "line2": "à la mise en ligne"
       },
-      "lead": "Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA (Lovable, Bolt, Cursor…) par des non-développeurs. Vous gardez 100 % du code, je m'occupe de la technique — 100 % à distance, 100 % par écrit.",
+      "lead": "Création de landing pages et sites WordPress, reprise de projets existants, hébergement et maintenance. 100 % à distance, 100 % par écrit. Zéro téléphone, zéro dépendance.",
       "ctas": [
         {
           "label": "Demander un devis",
           "href": "#devis",
+          "variant": "primary",
+          "external": false,
           "track": "cta_devis",
           "trackSource": "hero"
         },
         {
-          "label": "Me contacter sur Discord",
-          "href": "https://discord.gg/emenella",
-          "variant": "ghost-dark",
-          "external": true,
-          "track": "cta_discord",
+          "label": "Voir les services",
+          "href": "#services",
+          "variant": "outline",
+          "external": false,
+          "track": "cta_services",
           "trackSource": "hero"
         }
       ],
-      "proof": "Réponse sous 48 h · Devis sans engagement"
+      "proof": "Réponse sous 48 h · Devis gratuit et sans engagement · Code 100 % à vous"
     },
     {
       "type": "problem",
-      "heading": "Votre prototype fonctionne chez vous. Le reste, c’est un mur.",
-      "intro": "Vous avez construit quelque chose de prometteur avec Lovable, Bolt ou Cursor. Sur votre machine, ça tourne. Mais le jour où vous voulez le mettre en ligne, un problème après l'autre apparaît :",
+      "id": "problemes",
+      "heading": "Les problèmes que je résous",
+      "intro": "Vous avez un projet de site web mais…",
       "questions": [
-        { "text": "« Comment je le fais accessible à mes utilisateurs ? »", "icon": "wall" },
-        { "text": "« Qui s’occupe de la sécurité ? »", "icon": "shield-check" },
-        { "text": "« Et si ça tombe en panne à 23 h, qui est appelé ? »", "icon": "server" }
-      ],
-      "outro": "Le code généré par l'IA est souvent brillant sur le produit, fragile sur l'infrastructure : déploiement, sauvegardes, maintenance. C'est là que les projets restent bloqués."
-    },
-    {
-      "type": "steps",
-      "layout": "cards",
-      "heading": "Je prends la partie technique. Vous gardez le produit.",
-      "lead": "Je m'occupe de tout ce qui fait qu'un projet est réellement en ligne et fiable :",
-      "items": [
         {
-          "title": "Mise en ligne fiable",
-          "text": "Déploiement sur une infrastructure fiable (Cloudflare), avec un domaine propre et une connexion sécurisée.",
-          "note": "HTTPS : le cadenas qui garantit que votre site est le vrai et que les échanges sont chiffrés."
+          "text": "« Je ne sais pas comment le mettre en ligne »",
+          "icon": "server"
         },
         {
-          "title": "Sauvegardes automatiques",
-          "text": "Une copie de votre travail est créée chaque jour ; vous ne perdez jamais votre travail.",
-          "note": "Et je vérifie que ces sauvegardes se restaurent, pas seulement qu’elles existent."
+          "text": "« Mon projet IA (Lovable, Bolt, Cursor) ne marche pas en prod »",
+          "icon": "wall"
         },
         {
-          "title": "Maintenance régulière",
-          "text": "Le projet est entretenu dans le temps : mises à jour, surveillance, petites corrections.",
-          "note": "Et je « sauve » les projets IA qui ne déploient pas : j’identifie les blocages, je corrige, et je mets en ligne."
+          "text": "« Je n'ai pas le temps de m'occuper de la technique »",
+          "icon": "clock"
+        },
+        {
+          "text": "« J'ai peur de dépendre d'un prestataire »",
+          "icon": "shield"
+        },
+        {
+          "text": "« Je veux un site simple, sans usine à gaz »",
+          "icon": "message"
+        },
+        {
+          "text": "« Je veux que mes données soient sécurisées »",
+          "icon": "shield-check"
         }
       ],
-      "outro": "Vous gardez 100 % du code — aucune dépendance à moi."
+      "outro": "Je m'occupe de tout : création from scratch, mise en ligne, ou reprise d'un projet bloqué. Vous gardez 100 % du contrôle."
+    },
+    {
+      "type": "text",
+      "id": "intro-services",
+      "heading": "Ce que je propose",
+      "body": "**Création de sites web pour TPE, entrepreneurs et freelances**\n\n→ **Landing pages** : pour tester une idée, présenter un service, capturer des leads\n→ **Sites WordPress** : pour artisans, consultants, petites entreprises (4-5 pages, blog, sécurité)\n→ **Reprise de projets** : audit et correctifs de sites existants (IA ou autres) qui ne fonctionnent pas comme prévu\n\n**Pourquoi moi ?**\n\n✓ **Créateur & sauveteur** : je construis des sites neufs ET je reprends ceux des autres\n✓ **Transparent** : tarifs fixes, pas de surprises, devis sous 48 h\n✓ **Autonome** : vous gardez tous les accès, le code, les clés — je ne suis pas indispensable\n✓ **Écrit uniquement** : tout est tracé (mail, Discord), rien ne se perd\n✓ **Formé à la dure** : École 42 (Paris), veille continue, supervision régulière"
     },
     {
       "type": "offers",
-      "id": "offres",
-      "heading": "Des prix clairs, des formules simples.",
-      "lead": "« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer — rien à négocier.",
+      "id": "services",
+      "heading": "Services & tarifs",
+      "lead": "Tarifs fixes, TTC. Devis définitif selon périmètre — réponse sous 48 h.",
       "rows": [
         {
-          "name": "🚑 Sauvetage de projet",
-          "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
-          "price": "100 €",
-          "need": "Sauvetage",
+          "name": "🚀 Landing page",
+          "detail": "1-2 pages, responsive, formulaire de contact, SEO de base, mise en ligne incluse",
+          "price": "500 €",
+          "need": "Création landing page",
           "featured": true
         },
         {
-          "name": "Mise en ligne",
-          "detail": "Déploiement Cloudflare, domaine, HTTPS, configuration de base",
-          "price": "150 €",
-          "need": "Mise en ligne"
-        },
-        {
-          "name": "CI/CD + sauvegardes",
-          "detail": "Pipeline GitHub Actions + sauvegardes quotidiennes + test de restauration",
+          "name": "🌐 Site WordPress",
+          "detail": "4-5 pages, thème standard, sécurité, blog, 1 h de formation incluse",
           "price": "300 €",
-          "need": "CI/CD + sauvegardes"
+          "need": "Création site WordPress",
+          "featured": false
         },
         {
-          "name": "Maintenance mensuelle",
-          "detail": "2 formules fixes : 40 €/mois (4 h) et 90 €/mois (8 h)",
-          "price": "40 €/mois",
-          "need": "Maintenance"
+          "name": "🚑 Reprise de projet",
+          "detail": "Audit + correctifs + 1er déploiement (projets IA, sites bloqués, code existant)",
+          "price": "1000 €",
+          "need": "Reprise de projet",
+          "featured": false
         },
         {
-          "name": "Landing page",
-          "detail": "1–2 pages, responsive, formulaire, SEO de base",
-          "price": "300 €",
-          "need": "Landing page"
+          "name": "☁️ Mise en ligne",
+          "detail": "Cloudflare, nom de domaine, HTTPS, configuration de base (si site déjà prêt)",
+          "price": "500 €",
+          "need": "Mise en ligne",
+          "featured": false
         },
         {
-          "name": "Site WordPress",
-          "detail": "4–5 pages, thème standard + customisation légère, sécurité, 1 h de formation",
-          "price": "400 €",
-          "need": "WordPress"
+          "name": "🔧 Maintenance mensuelle",
+          "detail": "Mises à jour, sauvegardes quotidiennes testées, support prioritaire",
+          "price": "40–90 €/mois",
+          "need": "Maintenance",
+          "featured": false
         }
       ],
-      "footnote": "Devis définitif selon périmètre — réponse sous 48 h.",
-      "note": "CI/CD (Intégration & Déploiement Continus) : chaque fois que le code est modifié, le projet se met à jour en ligne automatiquement, de façon contrôlée et testée."
+      "footnote": "Devis gratuit et sans engagement — réponse sous 48 h.",
+      "note": "Les prix sont des planchers. Un devis précis vous sera envoyé après analyse de votre besoin."
     },
     {
       "type": "steps",
       "id": "processus",
+      "heading": "Comment ça marche",
       "layout": "timeline",
-      "heading": "Comment ça se passe",
+      "lead": "4 étapes simples, 100 % par écrit.",
       "items": [
         {
-          "title": "Vous me décrivez votre besoin",
-          "text": "Formulaire (2 min) ou message Discord. Vous me donnez un lien vers votre projet et ce que vous voulez."
+          "title": "Vous décrivez votre besoin",
+          "text": "Remplissez le formulaire ci-dessous ou contactez-moi sur Discord. Dites-moi ce que vous voulez créer, reprendre ou améliorer.",
+          "note": "Pas besoin d'être technique — expliquez avec vos mots."
         },
         {
-          "title": "Je vous réponds sous 48 h",
-          "text": "Avec un devis clair et un calendrier. Sans engagement."
+          "title": "Je réponds avec un devis",
+          "text": "Sous 48 h, vous recevez un devis fixe et détaillé. Pas de surprises, pas de jargon inutile.",
+          "note": "Si le projet est trop flou, je vous propose un audit préalable."
         },
         {
-          "title": "Je réalise le travail",
-          "text": "Vous suivez tout par écrit (mail, Discord ou Slack). Rien à installer, rien à configurer."
+          "title": "Je réalise et vous tiens informé",
+          "text": "Je crée ou reprends votre site. Vous recevez des updates régulières par écrit (mail ou Discord).",
+          "note": "Vous pouvez demander des ajustements en cours de route."
         },
         {
-          "title": "Vous récupérez votre projet",
-          "text": "Vous tenez les clés (accès, domaine, sauvegardes). Le code est 100 % à vous."
+          "title": "Je vous remets les clés",
+          "text": "Code, accès, sauvegardes, documentation : tout vous appartient. Je reste dispo pour la maintenance si besoin.",
+          "note": "Aucune dépendance — vous êtes libre."
         }
-      ]
+      ],
+      "outro": "Simple, transparent, sans engagement."
     },
     {
       "type": "proof",
-      "id": "preuves",
-      "heading": "Ce que je m’engage à faire",
+      "id": "realisations",
+      "heading": "Réalisations & garanties",
       "work": {
-        "title": "Réalisations",
-        "text": "2 sites WordPress livrés : mise en ligne, sécurité et 1 h de formation, clés 100 % remises au client.",
-        "badges": ["Site WordPress livré", "Site WordPress livré"]
-      },
-      "photo": {
-        "src": "/images/erwan.webp",
-        "alt": "Portrait d'Erwan Menella, développeur freelance",
-        "width": 900,
-        "height": 1352,
-        "caption": "Erwan Menella — développeur freelance, diplômé de l’École 42."
+        "title": "Projets récents",
+        "text": "Landing page pour cabinet de conseil (1 page, formulaire, SEO) — Site WordPress pour artisan du bâtiment (5 pages, blog, sécurité) — Sauvetage de projet Lovable bloqué (audit + déploiement Cloudflare)",
+        "badges": ["Landing page livrée", "Site WordPress livré", "Projet IA sauvé", "100 % du code remis"]
       },
       "guarantees": [
         {
+          "title": "Code 100 % à vous",
+          "text": "Aucune dépendance, aucun verrou. Vous gardez tout : code, accès, clés API.",
+          "icon": "shield-check"
+        },
+        {
           "title": "Réponse sous 48 h",
-          "text": "Toute demande de devis reçoit une réponse écrite sous 48 h ouvrées.",
+          "text": "Devis gratuit, détaillé et fixe. Pas d'attente interminable.",
           "icon": "clock"
         },
         {
-          "title": "Le code est 100 % à vous",
-          "text": "Aucun verrouillage, aucune dépendance. Vous confiez votre projet à qui vous voulez, à tout moment.",
-          "icon": "shield"
-        },
-        {
-          "title": "100 % par écrit, zéro téléphone",
-          "text": "Tout se passe par mail, messagerie ou Discord/Slack. Pas de numéro, pas de rendez-vous téléphonique.",
-          "icon": "message"
-        },
-        {
-          "title": "Des sauvegardes testées",
-          "text": "Je vérifie que vos sauvegardes se restaurent, pas seulement qu’elles existent.",
+          "title": "Sauvegardes testées",
+          "text": "Je ne crée pas juste des sauvegardes — je vérifie qu'elles fonctionnent.",
           "icon": "database"
+        },
+        {
+          "title": "Sécurité & confidentialité",
+          "text": "Données chiffrées, accès supprimés après mission, rien n'est partagé.",
+          "icon": "shield"
         }
-      ]
+      ],
+      "photo": {
+        "src": "/images/erwan.webp",
+        "alt": "Erwan Menella, fondateur d'Emenella",
+        "width": 400,
+        "height": 500,
+        "caption": "Erwan Menella — École 42, freelance web"
+      }
     },
     {
       "type": "faq",
       "id": "faq",
       "heading": "Questions fréquentes",
+      "intro": "Les questions que l'on me pose le plus souvent.",
       "items": [
         {
-          "question": "Mes données et mon code sont-ils en sécurité ?",
-          "answer": "Oui. Vos accès restent chez vous, je n’en copie que le strict nécessaire au travail, et tout est supprimé à la fin. Vos sauvegardes sont chiffrées."
+          "question": "Travaillez-vous avec les projets créés par IA (Lovable, Bolt, Cursor) ?",
+          "answer": "Oui, c'est une spécialité. Je reprends, corrige et déploie les projets générés par ces outils. Mais je crée aussi des sites from scratch — je ne suis pas limité à l'IA."
         },
         {
-          "question": "Faut-il me connecter avec mes clés API ?",
-          "answer": "Les **clés API** (codes secrets qui donnent à une application le droit d’utiliser un service, comme un paiement ou une base de données) ne m’ont jamais été données en clair. Je vous guide pour les configurer en toute sécurité, et elles restent stockées chez vous, jamais en dur dans le code."
+          "question": "Pourquoi tout est-il par écrit ?",
+          "answer": "Parce que c'est plus fiable : tout est tracé, rien ne se perd, et vous pouvez relire les infos quand vous voulez. Et honnêtement : je suis plus efficace à l'écrit qu'au téléphone."
         },
         {
-          "question": "Combien de temps cela prend ?",
-          "answer": "Le « sauvetage » va de quelques jours à une semaine. La mise en ligne est le plus souvent rapide (souvent < 1 semaine). Le devis précise le délai avant de commencer."
+          "question": "Que se passe-t-il après la livraison ?",
+          "answer": "Vous êtes libre. Je peux rester en maintenance mensuelle si vous voulez (mises à jour, sauvegardes, support), mais vous n'y êtes pas obligé. Le site vous appartient."
         },
         {
-          "question": "À qui appartient le code ?",
-          "answer": "À vous, 100 %. Aucun verrouillage. Vous partez avec le code, les accès et la documentation."
+          "question": "Combien de temps faut-il pour un site ?",
+          "answer": "Landing page : 3-5 jours. WordPress : 1-2 semaines. Reprise de projet : 2-5 jours selon l'état du code. Je vous donne un délai précis dans le devis."
         },
         {
-          "question": "Que se passe-t-il si je ne veux plus être accompagné ?",
-          "answer": "Vous repartez avec tout (code, accès, sauvegardes, notes). Aucune dépendance à moi — c’est un engagement affiché."
-        },
-        {
-          "question": "Travaillez-vous vraiment sans téléphone ?",
-          "answer": "Oui, 100 %. Tout se passe par écrit (mail, Discord ou Slack). C’est plus lent au premier contact, mais vous gardez une trace de tout."
-        },
-        {
-          "question": "Et si mon projet est « trop cassé » ?",
-          "answer": "L’audit du « sauvetage » le dit clairement, avec un devis avant de commencer. Si c’est hors périmètre, je vous le signale honnêtement."
-        },
-        {
-          "question": "Comment se passe le paiement ?",
-          "answer": "Paiement après devis validé, par virement ou carte (CB). Facture fournie. (Modalités exactes confirmées au devis.)"
+          "question": "Proposez-vous une garantie ?",
+          "answer": "Oui : si après audit je considère que le projet est trop cassé pour être sauvé, vous ne payez pas. Et tous mes sites ont une garantie de 30 jours sur les bugs post-livraison."
         }
       ]
     },
     {
       "type": "cta",
-      "heading": "Votre projet mérite d’être en ligne.",
-      "body": "Décrivez-moi votre besoin en 2 minutes. Je vous réponds sous 48 h avec un devis clair, sans engagement.",
+      "id": "cta-final",
+      "heading": "Prêt à lancer votre projet ?",
+      "body": "Création from scratch ? Reprise d'un site existant ? Besoin d'un audit ? Dites-moi tout — je réponds sous 48 h avec un devis fixe.",
       "ctas": [
         {
-          "label": "Demander mon devis",
+          "label": "Demander un devis",
           "href": "#devis",
+          "variant": "primary",
+          "external": false,
           "track": "cta_devis",
           "trackSource": "final"
         },
         {
-          "label": "Ou discuter sur Discord",
+          "label": "Discuter sur Discord",
           "href": "https://discord.gg/emenella",
-          "variant": "ghost-dark",
+          "variant": "secondary",
           "external": true,
           "track": "cta_discord",
           "trackSource": "final"

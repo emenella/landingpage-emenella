@@ -11,27 +11,29 @@
   "contact": {
     "email": "contact@emenella.fr",
     "discordUrl": "https://discord.gg/emenella",
-    "discordHandle": "emenella"
+    "discordHandle": "@erwan_emenella"
   },
   "nav": [
-    { "href": "#offres", "label": "Offres" },
-    { "href": "#processus", "label": "Comment ça marche" },
+    { "href": "#services", "label": "Services" },
+    { "href": "#processus", "label": "Processus" },
+    { "href": "#realisations", "label": "Réalisations" },
     { "href": "#faq", "label": "FAQ" }
   ],
   "headerCta": {
     "label": "Demander un devis",
     "href": "#devis",
+    "variant": "primary",
+    "external": false,
     "track": "cta_devis",
     "trackSource": "header"
   },
   "footer": {
-    "tagline": "Développeur freelance, 100 % à distance, 100 % par écrit. (École 42)",
+    "tagline": "Création, mise en ligne et reprise de sites web — 100 % à distance, 100 % par écrit.",
     "links": [
-      { "href": "/#offres", "label": "Offres" },
-      { "href": "/#processus", "label": "Comment ça marche" },
-      { "href": "/#faq", "label": "FAQ" },
+      { "href": "#services", "label": "Services" },
+      { "href": "#devis", "label": "Devis" },
       { "href": "/mentions-legales", "label": "Mentions légales" },
-      { "href": "/confidentialite", "label": "Politique de confidentialité" }
+      { "href": "/confidentialite", "label": "Confidentialité" }
     ]
   }
 }
