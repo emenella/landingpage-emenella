@@ -1,0 +1,20 @@
+---
+import { mdBlock } from '@/lib/markdown';
+import type { SectionBlock } from '@emenella/site-kit';
+
+/** Section de contenu : titre requis + texte Markdown. */
+const { data } = Astro.props as { data: SectionBlock };
+const { heading, text, id } = data;
+const titreId = id ? `section-${id}-titre` : 'section-titre';
+---
+
+<section id={id} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby={titreId}>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2 id={titreId} class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+      {heading}
+    </h2>
+    <div class="prose-body mt-6">
+      <div class="text-base leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdBlock(text)} />
+    </div>
+  </div>
+</section>

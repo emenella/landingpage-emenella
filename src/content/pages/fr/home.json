@@ -121,12 +121,6 @@
       "outro": "Je m'occupe de tout : création from scratch, mise en ligne, ou reprise d'un projet bloqué. Vous gardez 100 % du contrôle."
     },
     {
-      "type": "text",
-      "id": "intro-services",
-      "heading": "Ce que je propose",
-      "body": "**Création de sites web pour TPE, entrepreneurs et freelances**\n\n→ **Landing pages** : pour tester une idée, présenter un service, capturer des leads\n→ **Sites WordPress** : pour artisans, consultants, petites entreprises (4-5 pages, blog, sécurité)\n→ **Reprise de projets** : audit et correctifs de sites existants (IA ou autres) qui ne fonctionnent pas comme prévu\n\n**Pourquoi moi ?**\n\n✓ **Créateur & sauveteur** : je construis des sites neufs ET je reprends ceux des autres\n✓ **Transparent** : tarifs fixes, pas de surprises, devis sous 48 h\n✓ **Autonome** : vous gardez tous les accès, le code, les clés — je ne suis pas indispensable\n✓ **Écrit uniquement** : tout est tracé (mail, Discord), rien ne se perd\n✓ **Formé à la dure** : École 42 (Paris), veille continue, supervision régulière"
-    },
-    {
       "type": "offers",
       "id": "services",
       "heading": "Services & tarifs",

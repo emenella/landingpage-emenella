@@ -1,6 +1,7 @@
 ---
 import HeroBlock from '@/components/blocks/hero.astro';
 import TextBlock from '@/components/blocks/text.astro';
+import SectionBlock from '@/components/blocks/section.astro';
 import ProblemBlock from '@/components/blocks/problem.astro';
 import StepsBlock from '@/components/blocks/steps.astro';
 import OffersBlock from '@/components/blocks/offers.astro';
@@ -26,6 +27,8 @@ const { blocks } = Astro.props as { blocks: Block[] };
         return <HeroBlock data={block} />;
       case 'text':
         return <TextBlock data={block} />;
+      case 'section':
+        return <SectionBlock data={block} />;
       case 'problem':
         return <ProblemBlock data={block} />;
       case 'steps':

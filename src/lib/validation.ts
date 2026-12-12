@@ -18,12 +18,12 @@ export interface ContactValues {
 export type ContactErrors = Partial<Record<'email' | 'lien' | 'besoin' | 'rgpd', string>>;
 
 export const NEEDS = [
+  'Création landing page',
+  'Création site WordPress',
+  'Reprise de projet',
   'Mise en ligne',
-  'CI/CD + sauvegardes',
-  'Sauvetage',
   'Maintenance',
-  'Landing page',
-  'WordPress',
+  'CI/CD + sauvegardes',
   'Autre',
 ] as const;
 

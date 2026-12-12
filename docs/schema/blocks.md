@@ -58,6 +58,17 @@ Les champs marqués « Markdown » acceptent le Markdown léger
 }
 ```
 
+## `section` — Section de contenu : un titre (H2) requis suivi d’un texte libre en Markdown. Plus simple que « text » quand le titre est obligatoire.
+
+```json
+{
+  "type": "section",
+  "id": "proposition",
+  "heading": "Ce que je propose",
+  "text": "**Création de sites web** pour TPE, entrepreneurs et freelances.\n\n✓ Tarifs fixes, pas de surprises\n✓ Devis sous 48 h"
+}
+```
+
 ## `problem` — « Questions murales » : une grille de cartes icône + question, encadrée par une introduction et une conclusion. Sert à nommer la douleur du lecteur.
 
 ```json

@@ -12,19 +12,18 @@ import type { ContactBlock } from '@emenella/site-kit';
  *   la structure et la logique du formulaire sont codées ici ;
  * - champs minimum : email, besoin (liste), case RGPD obligatoire ;
  *   « Lien du projet » : affiché pour CI/CD + sauvegardes, Sauvetage, Maintenance ;
- *   « Description du projet » : affiché pour Mise en ligne, Landing page, WordPress, Autre ;
+ *   « Description du projet » : affiché pour Mise en ligne, Création landing page, Création site WordPress, Autre ;
  * - anti-spam : honeypot « website » (champ caché) + validation serveur ; pas de reCAPTCHA ;
  * - envoi : POST /api/contact (endpoint Astro) ; confirmation affichée immédiatement.
  */
 const { data } = Astro.props as { data: ContactBlock };
 const sectionId = data.id ?? 'devis';
 const NEEDS = [
+  'Création landing page',
+  'Création site WordPress',
+  'Reprise de projet',
   'Mise en ligne',
-  'CI/CD + sauvegardes',
-  'Sauvetage',
   'Maintenance',
-  'Landing page',
-  'WordPress',
   'Autre',
 ];
 
@@ -214,12 +213,12 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     const NEEDS = new Set([
+      'Création landing page',
+      'Création site WordPress',
+      'Reprise de projet',
       'Mise en ligne',
-      'CI/CD + sauvegardes',
-      'Sauvetage',
       'Maintenance',
-      'Landing page',
-      'WordPress',
+      'CI/CD + sauvegardes',
       'Autre',
     ]);
 
@@ -228,14 +227,19 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
     /**
      * Champs « Lien du projet » et « Description du projet » conditionnels au besoin :
-     * lien pour les besoins sur un projet déployable (CI/CD, Sauvetage, Maintenance),
-     * description pour les autres (Mise en ligne, Landing page, WordPress, Autre — le
-     * projet n'a pas encore de lien public ou n'existe pas). Masqués (hidden + disabled
-     * → exclus de l'arbre a11y et de FormData) ; la valeur déjà saisie est conservée au
-     * changement de besoin.
+     * lien pour les besoins sur un projet déployable (CI/CD, Reprise de projet, Maintenance),
+     * description pour les autres (Mise en ligne, Création landing page, Création site
+     * WordPress, Autre — le projet n'a pas encore de lien public ou n'existe pas). Masqués
+     * (hidden + disabled → exclus de l'arbre a11y et de FormData) ; la valeur déjà saisie
+     * est conservée au changement de besoin.
      */
-    const LINK_NEEDS = new Set(['CI/CD + sauvegardes', 'Sauvetage', 'Maintenance']);
-    const DESCRIPTION_NEEDS = new Set(['Mise en ligne', 'Landing page', 'WordPress', 'Autre']);
+    const LINK_NEEDS = new Set(['CI/CD + sauvegardes', 'Reprise de projet', 'Maintenance']);
+    const DESCRIPTION_NEEDS = new Set([
+      'Mise en ligne',
+      'Création landing page',
+      'Création site WordPress',
+      'Autre',
+    ]);
     const lienField = document.getElementById('lien-field');
     const lienInput = form.querySelector('input[name="lien"]');
     const descriptionField = document.getElementById('description-field');

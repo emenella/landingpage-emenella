@@ -40,6 +40,16 @@ export const TextBlockSchema = z.object({
 
 export type TextBlock = z.infer<typeof TextBlockSchema>;
 
+/** Section de contenu : titre requis + texte Markdown. */
+export const SectionBlockSchema = z.object({
+  type: z.literal('section'),
+  ...BlockBase,
+  heading: z.string().min(1).describe('Titre de section (H2).'),
+  text: MarkdownSchema.describe('Contenu de la section en Markdown.'),
+}).describe('Section de contenu : titre + texte Markdown.');
+
+export type SectionBlock = z.infer<typeof SectionBlockSchema>;
+
 /** « Questions murales » — doléances, une question par carte. */
 export const ProblemBlockSchema = z.object({
   type: z.literal('problem'),
@@ -199,6 +209,7 @@ export type ContactBlock = z.infer<typeof ContactBlockSchema>;
 export const BlockSchema = z.discriminatedUnion('type', [
   HeroBlockSchema,
   TextBlockSchema,
+  SectionBlockSchema,
   ProblemBlockSchema,
   StepsBlockSchema,
   OffersBlockSchema,
@@ -213,6 +224,7 @@ export type Block = z.infer<typeof BlockSchema>;
 export const BLOCK_TYPES = [
   'hero',
   'text',
+  'section',
   'problem',
   'steps',
   'offers',

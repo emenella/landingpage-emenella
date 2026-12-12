@@ -223,6 +223,37 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "section"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Contenu de la section en Markdown."
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "text"
+            ],
+            "additionalProperties": false,
+            "description": "Section de contenu : titre + texte Markdown."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "problem"
               },
               "id": {
