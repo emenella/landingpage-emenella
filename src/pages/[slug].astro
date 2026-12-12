@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import BlockRenderer from '@/blocks/BlockRenderer.astro';
+import { faqJsonLd } from '@/lib/jsonld';
+
+/**
+ * Pages françaises (langue par défaut), hors accueil : une page de données
+ * « fr/{slug} » est servie sur « /{slug} », sans préfixe de langue
+ * (l'accueil vit sur « / » — src/pages/index.astro).
+ *
+ * Ajouter une page : créer src/content/pages/fr/{slug}.json — aucune route à
+ * écrire. Les routes statiques (pages légales, API) restent prioritaires.
+ */
+export async function getStaticPaths() {
+  const entries = await getCollection('pages', ({ id }) => {
+    const [lang, slug] = id.split('/');
+    return lang === 'fr' && slug !== 'home';
+  });
+  return entries.map((entry) => ({
+    params: { slug: entry.id.split('/')[1] },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const slug = entry.id.split('/')[1];
+
+const [site] = await getCollection('site', ({ id }) => id === 'fr');
+if (!site) {
+  throw new Error('Configuration de site manquante (src/content/site/fr.json).');
+}
+
+const jsonLd = [
+  ...(entry.data.jsonLd ?? []),
+  ...entry.data.blocks.filter((b) => b.type === 'faq').map((faq) => faqJsonLd(faq)),
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  lang="fr"
+  pageUrl={`/${slug}`}
+  jsonLd={jsonLd}
+  site={site.data}
+>
+  <Header site={site.data} />
+  <main id="contenu">
+    <BlockRenderer blocks={entry.data.blocks} />
+  </main>
+  <Footer site={site.data} />
+</BaseLayout>

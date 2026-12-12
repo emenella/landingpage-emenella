@@ -1,13 +1,22 @@
 ---
-import Button from './ui/button.astro';
-import { SITE } from '@/lib/config';
+import Button from '../ui/button.astro';
+import { mdInline } from '@/lib/markdown';
+import type { HeroBlock } from '@emenella/site-kit';
 
-/** Hero (AGENTS.md §5.2) : promesse + CTA immédiat + visuel « projet qui déploie ». */
+/**
+ * Bannière d'accueil (bloc « hero ») : H1 deux lignes + sous-titre + 2 CTA
+ * + phrase de réassurance. Le mockup « projet qui déploie » est décoratif
+ * (aria-hidden) : il reste codé ici, volontairement non piloté par les données.
+ */
+const { data } = Astro.props as { data: HeroBlock };
+const { heading, lead, ctas, proof } = data;
+
 const step = 'flex items-center gap-2 text-sm';
 const ok = 'text-emerald-400';
 ---
 
 <section
+  id={data.id}
   class="relative overflow-hidden bg-gradient-to-b from-slate-950 via-[#0c1c4a] to-[#1d3a99]"
   aria-labelledby="hero-titre"
 >
@@ -17,34 +26,27 @@ const ok = 'text-emerald-400';
         id="hero-titre"
         class="font-display text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl"
       >
-        Votre projet est prêt.
+        {heading.line1}
         <br />
-        <span class="text-cta">Sa mise en ligne, non.</span>
+        <span class="text-cta">{heading.line2}</span>
       </h1>
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-        Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA
-        (Lovable, Bolt, Cursor…) par des non-développeurs. Vous gardez 100&nbsp;% du code,
-        je m'occupe de la technique — 100&nbsp;% à distance, 100&nbsp;% par écrit.
-      </p>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300" set:html={mdInline(lead)}></p>
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button href="#devis" size="lg" dataTrack="cta_devis" dataTrackSource="hero">
-          Demander un devis
-        </Button>
-        <Button
-          href={SITE.discordUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="ghost-dark"
-          size="lg"
-          dataTrack="cta_discord"
-          dataTrackSource="hero"
-        >
-          Me contacter sur Discord
-        </Button>
+        {ctas.map((cta) => (
+          <Button
+            href={cta.href}
+            size="lg"
+            variant={cta.variant}
+            target={cta.external ? '_blank' : undefined}
+            rel={cta.external ? 'noopener noreferrer' : undefined}
+            dataTrack={cta.track}
+            dataTrackSource={cta.trackSource}
+          >
+            {cta.label}
+          </Button>
+        ))}
       </div>
-      <p class="mt-4 text-sm text-slate-400">
-        Réponse sous 48&nbsp;h&nbsp;·&nbsp;Devis sans engagement
-      </p>
+      <p class="mt-4 text-sm text-slate-400">{proof}</p>
     </div>
 
     <!-- Mockup stylisé « projet qui déploie » (aucune photo) -->

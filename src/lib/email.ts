@@ -89,34 +89,31 @@ async function cfSend(params: {
  * + corps du mail de confirmation (le client peut la citer dans ses réponses).
  */
 export async function sendContactEmails(v: ContactValues, reference: string): Promise<void> {
-  const subject = `[${reference}] Nouvelle demande de devis — ${v.besoin} — ${v.nom}`;
+  const subject = `[${reference}] Nouvelle demande de devis — ${v.besoin} — ${v.email}`;
 
   const lines = [
     `Référence : ${reference}`,
-    `Nom : ${v.nom}`,
     `Email : ${v.email}`,
     `Lien du projet : ${v.lien || '(aucun)'}`,
     `Besoin : ${v.besoin}`,
-    ``,
-    `Détail :`,
-    v.detail || '(aucun)',
+    ...(v.description ? [``, `Description :`, v.description] : []),
     ``,
     `Consentement RGPD : oui (conservation 6 mois, cf. politique de confidentialité)`,
   ];
 
   const htmlRequest = [
     `<h2>Nouvelle demande de devis <small>(${escapeHtml(reference)})</small></h2>`,
-    `<p><strong>${escapeHtml(v.nom)}</strong> &lt;${escapeHtml(v.email)}&gt;</p>`,
+    `<p><strong>${escapeHtml(v.email)}</strong></p>`,
     `<p><strong>Lien du projet :</strong> ${
       v.lien ? `<a href="${escapeHtml(v.lien)}">${escapeHtml(v.lien)}</a>` : '(aucun)'
     }</p>`,
     `<p><strong>Besoin :</strong> ${escapeHtml(v.besoin)}</p>`,
-    '<hr /><p>' + escapeHtml(v.detail || '(aucun détail)') + '</p>',
+    ...(v.description ? ['<hr /><p>' + escapeHtml(v.description) + '</p>'] : []),
     '<p>Consentement RGPD donné — conservation des données : 6 mois.</p>',
   ].join('\n');
 
   const htmlConfirm = [
-    `<p>Bonjour ${escapeHtml(v.nom)},</p>`,
+    `<p>Bonjour,</p>`,
     `<p>Merci pour votre demande de devis. Elle est bien envoyée sous la référence <strong>${escapeHtml(reference)}</strong> — citez-la dans vos réponses.</p>`,
     '<p>Je reviens vers vous <strong>sous 48 h</strong> par écrit, avec un devis clair et sans engagement.</p>',
     '<p>— Erwan Menella (Emenella)</p>',
@@ -135,7 +132,7 @@ export async function sendContactEmails(v: ContactValues, reference: string): Pr
       to: v.email,
       subject: `Votre demande de devis ${reference} est bien envoyée — Emenella`,
       html: htmlConfirm,
-      text: `Bonjour ${v.nom},\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
+      text: `Bonjour,\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
     }),
   ]);
 }

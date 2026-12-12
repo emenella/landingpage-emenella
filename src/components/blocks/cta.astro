@@ -1,0 +1,40 @@
+---
+import Button from '../ui/button.astro';
+import { mdInline } from '@/lib/markdown';
+import type { CtaBlock } from '@emenella/site-kit';
+
+/** CTA final (bloc « cta ») : pousser à l'action. */
+const { data } = Astro.props as { data: CtaBlock };
+const { heading, body, ctas, id } = data;
+---
+
+<section
+  id={id}
+  class="relative overflow-hidden bg-gradient-to-br from-primary to-[#16266b] py-20 md:py-24"
+  aria-labelledby="cta-final-titre"
+>
+  <div class="mx-auto max-w-4xl px-4 text-center sm:px-6">
+    <h2
+      id="cta-final-titre"
+      class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl"
+    >
+      {heading}
+    </h2>
+    <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-200" set:html={mdInline(body)} />
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      {ctas.map((cta) => (
+        <Button
+          href={cta.href}
+          size="lg"
+          variant={cta.variant}
+          target={cta.external ? '_blank' : undefined}
+          rel={cta.external ? 'noopener noreferrer' : undefined}
+          dataTrack={cta.track}
+          dataTrackSource={cta.trackSource}
+        >
+          {cta.label}
+        </Button>
+      ))}
+    </div>
+  </div>
+</section>

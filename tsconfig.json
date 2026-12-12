@@ -1,9 +1,13 @@
 {
   "compilerOptions": {
     "baseUrl": ".",
+    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@emenella/site-kit": [
+        "./packages/site-kit/src/index.ts"
       ]
     }
   },

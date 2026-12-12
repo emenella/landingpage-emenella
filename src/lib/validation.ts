@@ -6,30 +6,29 @@
  */
 
 export interface ContactValues {
-  nom: string;
   email: string;
   lien: string;
   besoin: string;
-  detail: string;
+  description: string;
   rgpd: boolean;
   /** Honeypot — doit rester vide ; s'il est rempli, c'est un bot. */
   website: string;
 }
 
-export type ContactErrors = Partial<Record<'nom' | 'email' | 'lien' | 'besoin' | 'rgpd', string>>;
+export type ContactErrors = Partial<Record<'email' | 'lien' | 'besoin' | 'rgpd', string>>;
 
 export const NEEDS = [
+  'Création landing page',
+  'Création site WordPress',
+  'Reprise de projet',
   'Mise en ligne',
-  'CI/CD + sauvegardes',
-  'Sauvetage',
   'Maintenance',
-  'Landing page',
-  'WordPress',
+  'CI/CD + sauvegardes',
   'Autre',
 ] as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const MAX = { nom: 120, email: 254, lien: 2048, detail: 4000 } as const;
+const MAX = { email: 254, lien: 2048, description: 2000 } as const;
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -45,20 +44,13 @@ export function validateContactPayload(input: unknown): {
 } {
   const errors: ContactErrors = {};
 
-  const nom = asString((input as Record<string, unknown>)?.nom).slice(0, MAX.nom);
   const email = asString((input as Record<string, unknown>)?.email).slice(0, MAX.email);
   const lien = asString((input as Record<string, unknown>)?.lien).slice(0, MAX.lien);
   const besoin = asString((input as Record<string, unknown>)?.besoin);
-  const detail = asString((input as Record<string, unknown>)?.detail).slice(0, MAX.detail);
+  const description = asString((input as Record<string, unknown>)?.description).slice(0, MAX.description);
   const rgpd = (input as Record<string, unknown>)?.rgpd === true;
   // honeypot : on ne le jamais dans la valeur propre (il ne sert qu'au rejet)
   const website = asString((input as Record<string, unknown>)?.website);
-
-  if (nom.length === 0) {
-    errors.nom = 'Please provide your name.';
-  } else if (nom.length < 2) {
-    errors.nom = 'Your name seems too short.';
-  }
 
   if (email.length === 0) {
     errors.email = 'Please provide your email address (so we can reply within 48 h).';
@@ -81,12 +73,12 @@ export function validateContactPayload(input: unknown): {
   if (besoin.length === 0) {
     errors.besoin = 'Please select the need that fits best.';
   } else if (!NEEDS.includes(besoin as (typeof NEEDS)[number])) {
-    errors.besoin = 'This need is not in the list — select "Other" and describe it in the free-text field.';
+    errors.besoin = 'This need is not in the list — select "Other".';
   }
 
   if (!rgpd) {
     errors.rgpd = 'Please accept the privacy policy to submit your request.';
   }
 
-  return { values: { nom, email, lien, besoin, detail, rgpd, website }, errors };
+  return { values: { email, lien, besoin, description, rgpd, website }, errors };
 }

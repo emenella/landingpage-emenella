@@ -1,0 +1,91 @@
+---
+import { mdInline } from '@/lib/markdown';
+import type { StepsBlock } from '@emenella/site-kit';
+
+/**
+ * Étapes numérotées (bloc « steps ») — deux mises en page :
+ * - « timeline » : nœuds reliés (processus) ;
+ * - « cards »    : cartes numérotées en grille (solution).
+ * Chaque étape peut porter une phrase d'appui (`note`).
+ */
+const { data } = Astro.props as { data: StepsBlock };
+const { heading, layout, lead, items, outro, id } = data;
+
+/** Colonnes Tailwind (classes statiques — lookup obligatoire). */
+const gridCols: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+};
+const cols = gridCols[items.length] ?? 'md:grid-cols-3';
+---
+
+<section id={id} class="bg-slate-50 py-20 dark:bg-slate-900/40 md:py-24" aria-labelledby="steps-titre">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2
+      id="steps-titre"
+      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+    >
+      {heading}
+    </h2>
+    {lead && (
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(lead)} />
+    )}
+
+    {layout === 'cards' ? (
+      <ol class:list={['mt-10 grid gap-6', cols]}>
+        {items.map((item, index) => (
+          <li class="relative rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <span
+              aria-hidden="true"
+              class="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-white"
+            >
+              {index + 1}
+            </span>
+            <h3 class="mt-4 font-display text-lg font-semibold text-slate-900 dark:text-white">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              <span set:html={mdInline(item.text)} />
+              {index === 0 && item.note && (
+                <strong class="font-semibold text-slate-900 dark:text-slate-100">
+                  {' '}
+                  {mdInline(item.note)}
+                </strong>
+              )}
+              {index !== 0 && item.note && <span set:html={mdInline(item.note)} />}
+            </p>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ol class:list={['relative mt-12 grid gap-10', cols, 'md:gap-6']}>
+        <!-- ligne de liaison (desktop) -->
+        <div
+          aria-hidden="true"
+          class="absolute left-0 right-0 top-5 hidden h-px bg-slate-300 dark:bg-slate-700 md:block"
+        />
+
+        {items.map((step, index) => (
+          <li class="relative flex gap-4 md:block">
+            <span
+              aria-hidden="true"
+              class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display text-base font-bold text-white ring-4 ring-slate-50 dark:ring-slate-900/60"
+            >
+              {index + 1}
+            </span>
+            <div class="md:mt-5">
+              <h3 class="font-display text-base font-semibold text-slate-900 dark:text-white">
+                {index + 1}. {step.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(step.text)} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+
+    {outro && (
+      <p class="mt-10 max-w-3xl text-lg font-medium leading-relaxed text-slate-900 dark:text-slate-100"
+        set:html={mdInline(outro)} />
+    )}
+  </div>
+</section>

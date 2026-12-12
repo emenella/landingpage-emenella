@@ -1,0 +1,24 @@
+---
+import { mdBlock } from '@/lib/markdown';
+import type { TextBlock } from '@emenella/site-kit';
+
+/** Bloc texte libre (Markdown) avec titre de section optionnel. */
+const { data } = Astro.props as { data: TextBlock };
+const { heading, body, id } = data;
+---
+
+<section id={id} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby={heading ? 'text-titre' : undefined}>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    {heading && (
+      <h2
+        id="text-titre"
+        class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+      >
+        {heading}
+      </h2>
+    )}
+    <div class:list={['prose-body', heading ? 'mt-6' : '']}>
+      <div class="text-base leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdBlock(body)} />
+    </div>
+  </div>
+</section>

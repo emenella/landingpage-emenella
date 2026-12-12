@@ -1,0 +1,44 @@
+---
+import Card from '../ui/card.astro';
+import CardHeader from '../ui/card-header.astro';
+import CardContent from '../ui/card-content.astro';
+import Icon from './icon.astro';
+import { mdInline } from '@/lib/markdown';
+import type { ProblemBlock } from '@emenella/site-kit';
+
+/**
+ * « Questions murales » (bloc « problem ») : nommer la douleur.
+ * Grille de cartes icône + question, introduite et conclue par des phrases.
+ */
+const { data } = Astro.props as { data: ProblemBlock };
+const { heading, intro, questions, outro, id } = data;
+---
+
+<section id={id} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="probleme-titre">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2
+      id="probleme-titre"
+      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+    >
+      {heading}
+    </h2>
+    <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(intro)} />
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {questions.map((q) => (
+        <Card>
+          <CardHeader>
+            <Icon name={q.icon} classList={['h-8 w-8 text-primary dark:text-primary-soft']} />
+          </CardHeader>
+          <CardContent>
+            <p class="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-100">{q.text}</p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+
+    {outro && (
+      <p class="mt-10 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(outro)} />
+    )}
+  </div>
+</section>

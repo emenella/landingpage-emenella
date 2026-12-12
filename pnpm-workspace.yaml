@@ -1,3 +1,9 @@
+# Workspace : l'app (site Emenella) reste à la racine du dépôt ; les packages
+# partagés vivent dans packages/. Quand un second site arrivera, l'app déménagera
+# dans apps/emenella/ (cf. docs/AI-EDITING.md).
+packages:
+  - 'packages/*'
+
 # pnpm 12 — autorisation explicite des scripts de build des dépendances (nécessaire en CI)
 allowBuilds:
   esbuild: true

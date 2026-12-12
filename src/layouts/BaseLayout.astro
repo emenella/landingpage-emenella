@@ -1,41 +1,57 @@
 ---
 import '@/styles/global.css';
-import { SITE } from '@/lib/config';
+import type { SiteConfig } from '@emenella/site-kit';
 
 interface Props {
+  /** Titre complet de la page (<title> + og:title) — fourni par les données. */
   title: string;
+  /** Meta description / og:description. */
   description: string;
   /** URL relative ou absolue de la page (canonical / OG) */
   pageUrl?: string;
   /** JSON-LD optionnel (ex. schema.org/ProfessionalService, FAQPage) — un objet ou une liste */
   jsonLd?: object | object[];
+  /** Langue de la page (html lang + og:locale) — défaut « fr ». */
+  lang?: string;
+  /** Configuration du site (marque, URLs, contact) — src/content/site/{lang}.json */
+  site: SiteConfig;
 }
 
-const { title, description, pageUrl = '/', jsonLd = [] } = Astro.props;
+const {
+  title,
+  description,
+  pageUrl = '/',
+  jsonLd = [],
+  lang = 'fr',
+  site,
+} = Astro.props;
+
 const jsonLdList: object[] = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
-const absoluteUrl = pageUrl.startsWith('http') ? pageUrl : `${SITE.url}${pageUrl}`;
-const ogImage = `${SITE.url}${SITE.ogImage}`;
-const isIndex = pageUrl === '/';
-const defaultTitle = 'Emenella — Mise en ligne, DevOps & sauvetage de projets créés avec l\u2019IA';
+const absoluteUrl = pageUrl.startsWith('http') ? pageUrl : `${site.urls.site}${pageUrl}`;
+const ogImage = `${site.urls.site}${site.urls.ogImage}`;
+
+/** og:locale BCP-47 par langue (suffisamment couvrant pour les sites Emenella). */
+const ogLocales: Record<string, string> = { fr: 'fr_FR', en: 'en_US' };
+const ogLocale = ogLocales[lang] ?? 'fr_FR';
 
 // Plausible — respectueux de la vie privée, sans cookies, pas de bandeau (AGENTS.md §7.6)
-const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || SITE.url.replace(/^https?:\/\//, '');
+const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleDomain;
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{isIndex ? defaultTitle : `${title} — ${SITE.name}`}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={absoluteUrl} />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:title" content={isIndex ? defaultTitle : `${title} — ${SITE.name}`} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:site_name" content={site.brand.name} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={absoluteUrl} />
     <meta property="og:image" content={ogImage} />
