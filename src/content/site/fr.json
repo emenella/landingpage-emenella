@@ -1,0 +1,37 @@
+{
+  "brand": {
+    "name": "Emenella",
+    "owner": "Erwan Menella"
+  },
+  "urls": {
+    "site": "https://emenella.fr",
+    "ogImage": "/og-image.png",
+    "plausibleDomain": "emenella.fr"
+  },
+  "contact": {
+    "email": "contact@emenella.fr",
+    "discordUrl": "https://discord.gg/emenella",
+    "discordHandle": "emenella"
+  },
+  "nav": [
+    { "href": "#offres", "label": "Offres" },
+    { "href": "#processus", "label": "Comment ça marche" },
+    { "href": "#faq", "label": "FAQ" }
+  ],
+  "headerCta": {
+    "label": "Demander un devis",
+    "href": "#devis",
+    "track": "cta_devis",
+    "trackSource": "header"
+  },
+  "footer": {
+    "tagline": "Développeur freelance, 100 % à distance, 100 % par écrit. (École 42)",
+    "links": [
+      { "href": "/#offres", "label": "Offres" },
+      { "href": "/#processus", "label": "Comment ça marche" },
+      { "href": "/#faq", "label": "FAQ" },
+      { "href": "/mentions-legales", "label": "Mentions légales" },
+      { "href": "/confidentialite", "label": "Politique de confidentialité" }
+    ]
+  }
+}

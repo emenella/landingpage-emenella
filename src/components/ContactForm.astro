@@ -4,13 +4,20 @@ import Label from './ui/label.astro';
 import Input from './ui/input.astro';
 import Textarea from './ui/textarea.astro';
 import Select from './ui/select.astro';
+import type { ContactBlock } from '@emenella/site-kit';
 
 /**
- * Formulaire de devis (AGENTS.md §5.10 / §7.3) :
- * - champs minimum : nom, email, lien du projet, besoin (liste + libre), case RGPD obligatoire ;
+ * Formulaire de devis — bloc « contact » (AGENTS.md §5.10 / §7.3) :
+ * - seuls le titre et le sous-titre sont pilotés par les données (ContactBlock) ;
+ *   la structure et la logique du formulaire sont codées ici ;
+ * - champs minimum : email, besoin (liste), case RGPD obligatoire ;
+ *   « Lien du projet » : affiché pour CI/CD + sauvegardes, Sauvetage, Maintenance ;
+ *   « Description du projet » : affiché pour Mise en ligne, Landing page, WordPress, Autre ;
  * - anti-spam : honeypot « website » (champ caché) + validation serveur ; pas de reCAPTCHA ;
  * - envoi : POST /api/contact (endpoint Astro) ; confirmation affichée immédiatement.
  */
+const { data } = Astro.props as { data: ContactBlock };
+const sectionId = data.id ?? 'devis';
 const NEEDS = [
   'Mise en ligne',
   'CI/CD + sauvegardes',
@@ -25,17 +32,17 @@ const fieldError = 'mt-1.5 text-sm font-medium text-error';
 const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 ---
 
-<section id="devis" class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="devis-titre">
+<section id={sectionId} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="devis-titre">
   <div class="mx-auto max-w-2xl px-4 sm:px-6">
     <div class="relative rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
       <h2
         id="devis-titre"
         class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
       >
-        Demander un devis
+        {data.heading}
       </h2>
       <p class="mt-3 text-base text-slate-600 dark:text-slate-400">
-        Réponse écrite sous 48&nbsp;h. Sans engagement.
+        {data.lead}
       </p>
 
       <!-- Succès : affiché immédiatement après un envoi validé -->
@@ -106,24 +113,9 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         </div>
 
         <div>
-          <Label for="nom" required>Nom</Label>
-          <Input id="nom" name="nom" type="text" required autoComplete="name" classList={['mt-1.5'].join(' ')} />
-          <p id="nom-error" class={fieldError} hidden></p>
-        </div>
-
-        <div>
           <Label for="email" required>Email</Label>
           <Input id="email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.fr" classList={['mt-1.5'].join(' ')} />
           <p id="email-error" class={fieldError} hidden></p>
-        </div>
-
-        <div>
-          <Label for="lien">Lien du projet</Label>
-          <Input id="lien" name="lien" type="url" placeholder="https://…" autoComplete="url" classList={['mt-1.5'].join(' ')} />
-          <p id="lien-hint" class={fieldHint}>
-            Optionnel, mais très utile pour qualifier le devis (lien de démo, dépôt, capture d'écran).
-          </p>
-          <p id="lien-error" class={fieldError} hidden></p>
         </div>
 
         <div>
@@ -141,15 +133,40 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
           <p id="besoin-prefill" class={fieldHint} hidden aria-live="polite"></p>
         </div>
 
-        <div>
-          <Label for="detail">Détaillez votre besoin</Label>
+        <!--
+          Champ conditionnel : le lien vers un projet déployable n'a de sens que pour
+          CI/CD + sauvegardes, Sauvetage et Maintenance. Masqué (hidden + disabled →
+          exclu de l'arbre a11y et de FormData) dans les autres cas. La valeur saisie
+          est conservée si le visiteur revient sur un besoin avec lien.
+        -->
+        <div id="lien-field" hidden>
+          <Label for="lien">Lien du projet</Label>
+          <Input id="lien" name="lien" type="url" placeholder="https://…" autoComplete="url" classList={['mt-1.5'].join(' ')} />
+          <p id="lien-hint" class={fieldHint}>
+            Optionnel, mais très utile pour qualifier le devis (lien de démo, dépôt, capture d'écran).
+          </p>
+          <p id="lien-error" class={fieldError} hidden></p>
+        </div>
+
+        <!--
+          Champ conditionnel, réciproque de « Lien du projet » : description libre pour
+          Mise en ligne, Landing page, WordPress et Autre — le projet n'a pas encore de
+          lien public (ou n'existe pas encore). Masqué (hidden + disabled) dans le cas
+          inverse. La valeur saisie est conservée si le visiteur change de besoin.
+        -->
+        <div id="description-field" hidden>
+          <Label for="description">Description du projet</Label>
           <Textarea
-            id="detail"
-            name="detail"
+            id="description"
+            name="description"
             rows={4}
-            placeholder="Quel est votre projet ? Où est-il bloqué ? Que voulez-vous obtenir ?"
+            placeholder="Que voulez-vous obtenir ? Pages attendues, fonctionnalités, inspirations, contenu existant…"
             classList={['mt-1.5'].join(' ')}
           />
+          <p id="description-hint" class={fieldHint}>
+            Quelques lignes suffisent pour qualifier le devis et vous répondre en 48&nbsp;h.
+          </p>
+          <p id="description-error" class={fieldError} hidden></p>
         </div>
 
         <div>
@@ -210,6 +227,33 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     const prefillHint = document.getElementById('besoin-prefill');
 
     /**
+     * Champs « Lien du projet » et « Description du projet » conditionnels au besoin :
+     * lien pour les besoins sur un projet déployable (CI/CD, Sauvetage, Maintenance),
+     * description pour les autres (Mise en ligne, Landing page, WordPress, Autre — le
+     * projet n'a pas encore de lien public ou n'existe pas). Masqués (hidden + disabled
+     * → exclus de l'arbre a11y et de FormData) ; la valeur déjà saisie est conservée au
+     * changement de besoin.
+     */
+    const LINK_NEEDS = new Set(['CI/CD + sauvegardes', 'Sauvetage', 'Maintenance']);
+    const DESCRIPTION_NEEDS = new Set(['Mise en ligne', 'Landing page', 'WordPress', 'Autre']);
+    const lienField = document.getElementById('lien-field');
+    const lienInput = form.querySelector('input[name="lien"]');
+    const descriptionField = document.getElementById('description-field');
+    const descriptionInput = form.querySelector('textarea[name="description"]');
+
+    const syncProjectFields = () => {
+      const besoin = select?.value ?? '';
+      const showLink = LINK_NEEDS.has(besoin);
+      lienField?.toggleAttribute('hidden', !showLink);
+      lienInput?.toggleAttribute('disabled', !showLink);
+      const showDescription = DESCRIPTION_NEEDS.has(besoin);
+      descriptionField?.toggleAttribute('hidden', !showDescription);
+      descriptionInput?.toggleAttribute('disabled', !showDescription);
+    };
+
+    select?.addEventListener('change', syncProjectFields);
+
+    /**
      * Deep-link « Demander un devis » depuis une offre (src/components/Offers.astro) :
      * le besoin voyage dans le fragment « #devis?besoin=… » (aucun rechargement de page).
      * Pré-sélectionne le select, affiche le hint, puis normalise l'URL à « #devis ».
@@ -231,8 +275,13 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
     };
 
-    window.addEventListener('hashchange', applyNeedPrefill);
+    window.addEventListener('hashchange', () => {
+      applyNeedPrefill();
+      syncProjectFields();
+    });
+
     applyNeedPrefill();
+    syncProjectFields();
 
     const setFieldError = (id: string, message: string | null) => {
       const input = document.getElementById(id);
@@ -247,7 +296,6 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     };
 
     const validate = (data: Record<string, string>): string | null => {
-      if (data.nom.trim().length < 2) return 'nom';
       if (!EMAIL_RE.test(data.email.trim())) return 'email';
       if (data.lien.trim()) {
         try {
@@ -258,12 +306,11 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         }
       }
       if (!NEEDS.has(data.besoin)) return 'besoin';
-      if (!data.rgpd) return 'rgpd';
+      if (data.rgpd !== 'true') return 'rgpd';
       return null;
     };
 
     const serverMessages: Record<string, string> = {
-      nom: 'Please provide your name.',
       email: "This email address doesn't look valid.",
       lien: "This link doesn't look valid.",
       besoin: 'Please select a need.',
@@ -274,15 +321,14 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       event.preventDefault();
       successBox?.classList.add('hidden');
       errorBox?.classList.add('hidden');
-      for (const id of ['nom', 'email', 'lien', 'besoin', 'rgpd']) setFieldError(id, null);
+      for (const id of ['email', 'lien', 'besoin', 'rgpd']) setFieldError(id, null);
 
       const fd = new FormData(form);
       const data: Record<string, string> = {
-        nom: String(fd.get('nom') ?? ''),
         email: String(fd.get('email') ?? ''),
         lien: String(fd.get('lien') ?? ''),
         besoin: String(fd.get('besoin') ?? ''),
-        detail: String(fd.get('detail') ?? ''),
+        description: String(fd.get('description') ?? ''),
         rgpd: fd.get('rgpd') ? 'true' : 'false',
         website: String(fd.get('website') ?? ''),
       };
@@ -302,11 +348,10 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            nom: data.nom,
             email: data.email,
             lien: data.lien,
             besoin: data.besoin,
-            detail: data.detail,
+            description: data.description,
             rgpd: data.rgpd === 'true',
             website: data.website,
           }),

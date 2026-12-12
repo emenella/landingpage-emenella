@@ -1,0 +1,263 @@
+{
+  "title": "Emenella — Mise en ligne, DevOps & sauvetage de projets créés avec l’IA",
+  "description": "Emenella vous aide à mettre en ligne, sécuriser et entretenir vos projets créés avec l’IA (Lovable, Bolt, Cursor). Devis gratuit sous 48 h. 100 % du code à vous.",
+  "jsonLd": [
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "name": "Emenella",
+      "url": "https://emenella.fr",
+      "email": "contact@emenella.fr",
+      "description": "Mise en ligne, DevOps (CI/CD, sauvegardes, maintenance) et sauvetage de projets créés avec des outils d’IA (Lovable, Bolt, Cursor) — 100 % à distance, 100 % par écrit.",
+      "areaServed": "World",
+      "address": { "@type": "PostalAddress", "addressCountry": "FR" },
+      "founder": { "@type": "Person", "name": "Erwan Menella" },
+      "priceRange": "100 € – 700 €",
+      "knowsAbout": [
+        "Déploiement Cloudflare",
+        "CI/CD",
+        "Sauvegardes",
+        "Mise en ligne de projets Lovable, Bolt, Cursor",
+        "WordPress"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "heading": {
+        "line1": "Votre projet est prêt.",
+        "line2": "Sa mise en ligne, non."
+      },
+      "lead": "Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA (Lovable, Bolt, Cursor…) par des non-développeurs. Vous gardez 100 % du code, je m'occupe de la technique — 100 % à distance, 100 % par écrit.",
+      "ctas": [
+        {
+          "label": "Demander un devis",
+          "href": "#devis",
+          "track": "cta_devis",
+          "trackSource": "hero"
+        },
+        {
+          "label": "Me contacter sur Discord",
+          "href": "https://discord.gg/emenella",
+          "variant": "ghost-dark",
+          "external": true,
+          "track": "cta_discord",
+          "trackSource": "hero"
+        }
+      ],
+      "proof": "Réponse sous 48 h · Devis sans engagement"
+    },
+    {
+      "type": "problem",
+      "heading": "Votre prototype fonctionne chez vous. Le reste, c’est un mur.",
+      "intro": "Vous avez construit quelque chose de prometteur avec Lovable, Bolt ou Cursor. Sur votre machine, ça tourne. Mais le jour où vous voulez le mettre en ligne, un problème après l'autre apparaît :",
+      "questions": [
+        { "text": "« Comment je le fais accessible à mes utilisateurs ? »", "icon": "wall" },
+        { "text": "« Qui s’occupe de la sécurité ? »", "icon": "shield-check" },
+        { "text": "« Et si ça tombe en panne à 23 h, qui est appelé ? »", "icon": "server" }
+      ],
+      "outro": "Le code généré par l'IA est souvent brillant sur le produit, fragile sur l'infrastructure : déploiement, sauvegardes, maintenance. C'est là que les projets restent bloqués."
+    },
+    {
+      "type": "steps",
+      "layout": "cards",
+      "heading": "Je prends la partie technique. Vous gardez le produit.",
+      "lead": "Je m'occupe de tout ce qui fait qu'un projet est réellement en ligne et fiable :",
+      "items": [
+        {
+          "title": "Mise en ligne fiable",
+          "text": "Déploiement sur une infrastructure fiable (Cloudflare), avec un domaine propre et une connexion sécurisée.",
+          "note": "HTTPS : le cadenas qui garantit que votre site est le vrai et que les échanges sont chiffrés."
+        },
+        {
+          "title": "Sauvegardes automatiques",
+          "text": "Une copie de votre travail est créée chaque jour ; vous ne perdez jamais votre travail.",
+          "note": "Et je vérifie que ces sauvegardes se restaurent, pas seulement qu’elles existent."
+        },
+        {
+          "title": "Maintenance régulière",
+          "text": "Le projet est entretenu dans le temps : mises à jour, surveillance, petites corrections.",
+          "note": "Et je « sauve » les projets IA qui ne déploient pas : j’identifie les blocages, je corrige, et je mets en ligne."
+        }
+      ],
+      "outro": "Vous gardez 100 % du code — aucune dépendance à moi."
+    },
+    {
+      "type": "offers",
+      "id": "offres",
+      "heading": "Des prix clairs, des formules simples.",
+      "lead": "« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer — rien à négocier.",
+      "rows": [
+        {
+          "name": "🚑 Sauvetage de projet",
+          "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
+          "price": "100 €",
+          "need": "Sauvetage",
+          "featured": true
+        },
+        {
+          "name": "Mise en ligne",
+          "detail": "Déploiement Cloudflare, domaine, HTTPS, configuration de base",
+          "price": "150 €",
+          "need": "Mise en ligne"
+        },
+        {
+          "name": "CI/CD + sauvegardes",
+          "detail": "Pipeline GitHub Actions + sauvegardes quotidiennes + test de restauration",
+          "price": "300 €",
+          "need": "CI/CD + sauvegardes"
+        },
+        {
+          "name": "Maintenance mensuelle",
+          "detail": "2 formules fixes : 40 €/mois (4 h) et 90 €/mois (8 h)",
+          "price": "40 €/mois",
+          "need": "Maintenance"
+        },
+        {
+          "name": "Landing page",
+          "detail": "1–2 pages, responsive, formulaire, SEO de base",
+          "price": "300 €",
+          "need": "Landing page"
+        },
+        {
+          "name": "Site WordPress",
+          "detail": "4–5 pages, thème standard + customisation légère, sécurité, 1 h de formation",
+          "price": "400 €",
+          "need": "WordPress"
+        }
+      ],
+      "footnote": "Devis définitif selon périmètre — réponse sous 48 h.",
+      "note": "CI/CD (Intégration & Déploiement Continus) : chaque fois que le code est modifié, le projet se met à jour en ligne automatiquement, de façon contrôlée et testée."
+    },
+    {
+      "type": "steps",
+      "id": "processus",
+      "layout": "timeline",
+      "heading": "Comment ça se passe",
+      "items": [
+        {
+          "title": "Vous me décrivez votre besoin",
+          "text": "Formulaire (2 min) ou message Discord. Vous me donnez un lien vers votre projet et ce que vous voulez."
+        },
+        {
+          "title": "Je vous réponds sous 48 h",
+          "text": "Avec un devis clair et un calendrier. Sans engagement."
+        },
+        {
+          "title": "Je réalise le travail",
+          "text": "Vous suivez tout par écrit (mail, Discord ou Slack). Rien à installer, rien à configurer."
+        },
+        {
+          "title": "Vous récupérez votre projet",
+          "text": "Vous tenez les clés (accès, domaine, sauvegardes). Le code est 100 % à vous."
+        }
+      ]
+    },
+    {
+      "type": "proof",
+      "id": "preuves",
+      "heading": "Ce que je m’engage à faire",
+      "work": {
+        "title": "Réalisations",
+        "text": "2 sites WordPress livrés : mise en ligne, sécurité et 1 h de formation, clés 100 % remises au client.",
+        "badges": ["Site WordPress livré", "Site WordPress livré"]
+      },
+      "photo": {
+        "src": "/images/erwan.webp",
+        "alt": "Portrait d'Erwan Menella, développeur freelance",
+        "width": 900,
+        "height": 1352,
+        "caption": "Erwan Menella — développeur freelance, diplômé de l’École 42."
+      },
+      "guarantees": [
+        {
+          "title": "Réponse sous 48 h",
+          "text": "Toute demande de devis reçoit une réponse écrite sous 48 h ouvrées.",
+          "icon": "clock"
+        },
+        {
+          "title": "Le code est 100 % à vous",
+          "text": "Aucun verrouillage, aucune dépendance. Vous confiez votre projet à qui vous voulez, à tout moment.",
+          "icon": "shield"
+        },
+        {
+          "title": "100 % par écrit, zéro téléphone",
+          "text": "Tout se passe par mail, messagerie ou Discord/Slack. Pas de numéro, pas de rendez-vous téléphonique.",
+          "icon": "message"
+        },
+        {
+          "title": "Des sauvegardes testées",
+          "text": "Je vérifie que vos sauvegardes se restaurent, pas seulement qu’elles existent.",
+          "icon": "database"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "id": "faq",
+      "heading": "Questions fréquentes",
+      "items": [
+        {
+          "question": "Mes données et mon code sont-ils en sécurité ?",
+          "answer": "Oui. Vos accès restent chez vous, je n’en copie que le strict nécessaire au travail, et tout est supprimé à la fin. Vos sauvegardes sont chiffrées."
+        },
+        {
+          "question": "Faut-il me connecter avec mes clés API ?",
+          "answer": "Les **clés API** (codes secrets qui donnent à une application le droit d’utiliser un service, comme un paiement ou une base de données) ne m’ont jamais été données en clair. Je vous guide pour les configurer en toute sécurité, et elles restent stockées chez vous, jamais en dur dans le code."
+        },
+        {
+          "question": "Combien de temps cela prend ?",
+          "answer": "Le « sauvetage » va de quelques jours à une semaine. La mise en ligne est le plus souvent rapide (souvent < 1 semaine). Le devis précise le délai avant de commencer."
+        },
+        {
+          "question": "À qui appartient le code ?",
+          "answer": "À vous, 100 %. Aucun verrouillage. Vous partez avec le code, les accès et la documentation."
+        },
+        {
+          "question": "Que se passe-t-il si je ne veux plus être accompagné ?",
+          "answer": "Vous repartez avec tout (code, accès, sauvegardes, notes). Aucune dépendance à moi — c’est un engagement affiché."
+        },
+        {
+          "question": "Travaillez-vous vraiment sans téléphone ?",
+          "answer": "Oui, 100 %. Tout se passe par écrit (mail, Discord ou Slack). C’est plus lent au premier contact, mais vous gardez une trace de tout."
+        },
+        {
+          "question": "Et si mon projet est « trop cassé » ?",
+          "answer": "L’audit du « sauvetage » le dit clairement, avec un devis avant de commencer. Si c’est hors périmètre, je vous le signale honnêtement."
+        },
+        {
+          "question": "Comment se passe le paiement ?",
+          "answer": "Paiement après devis validé, par virement ou carte (CB). Facture fournie. (Modalités exactes confirmées au devis.)"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "heading": "Votre projet mérite d’être en ligne.",
+      "body": "Décrivez-moi votre besoin en 2 minutes. Je vous réponds sous 48 h avec un devis clair, sans engagement.",
+      "ctas": [
+        {
+          "label": "Demander mon devis",
+          "href": "#devis",
+          "track": "cta_devis",
+          "trackSource": "final"
+        },
+        {
+          "label": "Ou discuter sur Discord",
+          "href": "https://discord.gg/emenella",
+          "variant": "ghost-dark",
+          "external": true,
+          "track": "cta_discord",
+          "trackSource": "final"
+        }
+      ]
+    },
+    {
+      "type": "contact",
+      "id": "devis",
+      "heading": "Demander un devis",
+      "lead": "Réponse écrite sous 48 h. Sans engagement."
+    }
+  ]
+}

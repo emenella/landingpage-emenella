@@ -1,0 +1,52 @@
+---
+import HeroBlock from '@/components/blocks/hero.astro';
+import TextBlock from '@/components/blocks/text.astro';
+import ProblemBlock from '@/components/blocks/problem.astro';
+import StepsBlock from '@/components/blocks/steps.astro';
+import OffersBlock from '@/components/blocks/offers.astro';
+import ProofBlock from '@/components/blocks/proof.astro';
+import FaqBlock from '@/components/blocks/faq.astro';
+import CtaBlock from '@/components/blocks/cta.astro';
+import ContactForm from '@/components/ContactForm.astro';
+import type { Block } from '@emenella/site-kit';
+
+/**
+ * Rendu central des blocs : un type de bloc = un composant d'affichage.
+ * Le `switch` est exhaustif : si un nouveau type apparaît dans site-kit sans
+ * composant ici, le build casse (erreur TypeScript : Block non assignable à never).
+ * Le cas `default` reste en garde-fou runtime pour les entrées non typées.
+ */
+const { blocks } = Astro.props as { blocks: Block[] };
+---
+
+{
+  blocks.map((block) => {
+    switch (block.type) {
+      case 'hero':
+        return <HeroBlock data={block} />;
+      case 'text':
+        return <TextBlock data={block} />;
+      case 'problem':
+        return <ProblemBlock data={block} />;
+      case 'steps':
+        return <StepsBlock data={block} />;
+      case 'offers':
+        return <OffersBlock data={block} />;
+      case 'proof':
+        return <ProofBlock data={block} />;
+      case 'faq':
+        return <FaqBlock data={block} />;
+      case 'cta':
+        return <CtaBlock data={block} />;
+      case 'contact':
+        return <ContactForm data={block} />;
+      default: {
+        const exhaustif: never = block;
+        throw new Error(
+          `Bloc non géré par ce site : « ${(exhaustif as { type: string }).type } » — ` +
+            'ajoutez le composant correspondant dans src/blocks/BlockRenderer.astro.',
+        );
+      }
+    }
+  })
+}

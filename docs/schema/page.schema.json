@@ -1,0 +1,774 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 75,
+      "description": "Titre complet de la page (<title> et og:title), marque comprise (60 caractères recommandés)."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 170,
+      "description": "Meta description / og:description (une phrase, mots-clés inclus)."
+    },
+    "jsonLd": {
+      "description": "Blocs JSON-LD bruts (schema.org) insérés dans le <head>. Le FAQPage est généré automatiquement par le site depuis le bloc « faq ».",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "blocks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "hero"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Première ligne du H1."
+                  },
+                  "line2": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Seconde ligne, mise en valeur (accent)."
+                  }
+                },
+                "required": [
+                  "line1",
+                  "line2"
+                ],
+                "additionalProperties": false
+              },
+              "lead": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Sous-titre principal sous le titre."
+              },
+              "ctas": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Texte du bouton."
+                      },
+                      "href": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Lien : URL absolue, ancre interne (#devis) ou mailto:…"
+                      },
+                      "variant": {
+                        "default": "primary",
+                        "description": "Variante visuelle (primary = accent CTA).",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "secondary",
+                          "outline",
+                          "ghost",
+                          "ghost-dark"
+                        ]
+                      },
+                      "external": {
+                        "default": false,
+                        "description": "true = ouvre dans un nouvel onglet (target=\"_blank\" + rel=\"noopener\").",
+                        "type": "boolean"
+                      },
+                      "track": {
+                        "description": "Nom d’événement analytics, ex. « cta_devis ».",
+                        "type": "string"
+                      },
+                      "trackSource": {
+                        "description": "Contexte de l’événement, ex. « hero », « header », « final ».",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "href",
+                      "variant",
+                      "external"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Bouton d’action."
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Texte du bouton."
+                      },
+                      "href": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Lien : URL absolue, ancre interne (#devis) ou mailto:…"
+                      },
+                      "variant": {
+                        "default": "primary",
+                        "description": "Variante visuelle (primary = accent CTA).",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "secondary",
+                          "outline",
+                          "ghost",
+                          "ghost-dark"
+                        ]
+                      },
+                      "external": {
+                        "default": false,
+                        "description": "true = ouvre dans un nouvel onglet (target=\"_blank\" + rel=\"noopener\").",
+                        "type": "boolean"
+                      },
+                      "track": {
+                        "description": "Nom d’événement analytics, ex. « cta_devis ».",
+                        "type": "string"
+                      },
+                      "trackSource": {
+                        "description": "Contexte de l’événement, ex. « hero », « header », « final ».",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "href",
+                      "variant",
+                      "external"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Bouton d’action."
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "CTA primaire puis CTA secondaire."
+              },
+              "proof": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Phrase de réassurance sous les CTA, ex. « Réponse sous 48 h · Devis sans engagement »."
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "lead",
+              "ctas",
+              "proof"
+            ],
+            "additionalProperties": false,
+            "description": "Bannière d’accueil (H1 + sous-titre + CTA)."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "text"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "description": "Titre de section (H2), optionnel.",
+                "type": "string",
+                "minLength": 1
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Contenu en Markdown."
+              }
+            },
+            "required": [
+              "type",
+              "body"
+            ],
+            "additionalProperties": false,
+            "description": "Bloc texte libre (Markdown), titre optionnel."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "problem"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "intro": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Phrase d’introduction avant les cartes."
+              },
+              "questions": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Question, entre guillemets."
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "wall",
+                        "shield-check",
+                        "shield",
+                        "server",
+                        "clock",
+                        "message",
+                        "database"
+                      ],
+                      "description": "Nom de l’icône SVG (rendue par le site)."
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "icon"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Cartes question/icône en grille (3 recommandées)."
+              },
+              "outro": {
+                "description": "Conclusion après les cartes.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "intro",
+              "questions"
+            ],
+            "additionalProperties": false,
+            "description": "Doléances : cartes question + icône en grille."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "steps"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "layout": {
+                "default": "timeline",
+                "description": "timeline = nœuds reliés (processus) ; cards = cartes numérotées en grille (solution).",
+                "type": "string",
+                "enum": [
+                  "timeline",
+                  "cards"
+                ]
+              },
+              "lead": {
+                "description": "Phrase d’introduction avant les étapes.",
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Titre de l’étape."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Contenu de l’étape."
+                    },
+                    "note": {
+                      "description": "Phrase d’appui mise en valeur.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "outro": {
+                "description": "Conclusion sous les étapes.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "layout",
+              "items"
+            ],
+            "additionalProperties": false,
+            "description": "Étapes numérotées (processus, solution)."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "offers"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "lead": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Sous-titre : règle de tarification (« à partir de » = plancher…)."
+              },
+              "rows": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Nom de l’offre (emoji possible)."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Ce que le client obtient."
+                    },
+                    "price": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Prix affiché « à partir de », ex. « 150 € », « 40 €/mois »."
+                    },
+                    "need": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Valeur exacte du « besoin » du formulaire de devis — le lien de devis la pré-remplit."
+                    },
+                    "featured": {
+                      "default": false,
+                      "description": "true = ligne mise en avant (badge « Point de départ »).",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "detail",
+                    "price",
+                    "need",
+                    "featured"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Une offre avec son prix « à partir de »."
+                },
+                "description": "Offres (la ligne mise en avant en tête recommandée)."
+              },
+              "footnote": {
+                "description": "Ligne sous le tableau, ex. « Devis définitif selon périmètre — réponse sous 48 h. »",
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "description": "Note technique (jargon expliqué en une phrase).",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "lead",
+              "rows"
+            ],
+            "additionalProperties": false,
+            "description": "Tableau des offres et prix."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "proof"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "work": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Titre du bloc, ex. « Réalisations »."
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Description des réalisations (anonymisées)."
+                  },
+                  "badges": {
+                    "default": [],
+                    "description": "Étiquettes répétées, ex. « Site WordPress livré ».",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "title",
+                  "text",
+                  "badges"
+                ],
+                "additionalProperties": false,
+                "description": "Réalisations (anonymisées)."
+              },
+              "guarantees": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Titre de la garantie."
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Phrase de la garantie."
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "wall",
+                        "shield-check",
+                        "shield",
+                        "server",
+                        "clock",
+                        "message",
+                        "database"
+                      ],
+                      "description": "Nom de l’icône SVG (rendue par le site)."
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "text",
+                    "icon"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Garanties icône + phrase (4 recommandées)."
+              },
+              "photo": {
+                "description": "Photo (portrait), optionnelle.",
+                "type": "object",
+                "properties": {
+                  "src": {
+                    "type": "string",
+                    "format": "starts_with",
+                    "pattern": "^\\/.*",
+                    "description": "Chemin depuis la racine du site, ex. /images/hero.webp — le fichier doit exister dans public/."
+                  },
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Texte alternatif (obligatoire, accessibilité)."
+                  },
+                  "width": {
+                    "description": "Largeur en px (attribut HTML, évite le reflow).",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "description": "Hauteur en px (attribut HTML, évite le reflow).",
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "caption": {
+                    "description": "Légende sous la photo.",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "work",
+              "guarantees"
+            ],
+            "additionalProperties": false,
+            "description": "Réalisations + garanties."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "faq"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "intro": {
+                "description": "Phrase d’introduction, optionnelle.",
+                "type": "string",
+                "minLength": 1
+              },
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Question."
+                    },
+                    "answer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Réponse (Markdown léger)."
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "answer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "items"
+            ],
+            "additionalProperties": false,
+            "description": "Questions fréquentes (accordéon, un item ouvert à la fois)."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "cta"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2)."
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Texte incitatif."
+              },
+              "ctas": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Texte du bouton."
+                    },
+                    "href": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Lien : URL absolue, ancre interne (#devis) ou mailto:…"
+                    },
+                    "variant": {
+                      "default": "primary",
+                      "description": "Variante visuelle (primary = accent CTA).",
+                      "type": "string",
+                      "enum": [
+                        "primary",
+                        "secondary",
+                        "outline",
+                        "ghost",
+                        "ghost-dark"
+                      ]
+                    },
+                    "external": {
+                      "default": false,
+                      "description": "true = ouvre dans un nouvel onglet (target=\"_blank\" + rel=\"noopener\").",
+                      "type": "boolean"
+                    },
+                    "track": {
+                      "description": "Nom d’événement analytics, ex. « cta_devis ».",
+                      "type": "string"
+                    },
+                    "trackSource": {
+                      "description": "Contexte de l’événement, ex. « hero », « header », « final ».",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "href",
+                    "variant",
+                    "external"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Bouton d’action."
+                },
+                "description": "CTA d’action puis alternative (ex. discussion)."
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "body",
+              "ctas"
+            ],
+            "additionalProperties": false,
+            "description": "Appel à l’action final."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "contact"
+              },
+              "id": {
+                "description": "Ancre de section (id), ex. « offres » — ciblée par la navigation.",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "heading": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Titre de section (H2), ex. « Demander un devis »."
+              },
+              "lead": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Phrase sous le titre, ex. « Réponse écrite sous 48 h. Sans engagement. »"
+              }
+            },
+            "required": [
+              "type",
+              "heading",
+              "lead"
+            ],
+            "additionalProperties": false,
+            "description": "Formulaire de contact (titre + sous-titre)."
+          }
+        ]
+      },
+      "description": "Blocs de contenu, dans l’ordre d’affichage."
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "blocks"
+  ],
+  "additionalProperties": false
+}

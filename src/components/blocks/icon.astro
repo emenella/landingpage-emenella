@@ -1,0 +1,47 @@
+---
+/**
+ * Icon — icônes SVG des blocs de données (site-kit : champ `icon`).
+ * Le nom est borné par le schéma partagé (IconNameSchema) ; ce composant le
+ * traduit en path SVG (trait 1.5, 24×24).
+ */
+const paths: Record<string, string> = {
+  // mur / blocage (problème)
+  wall: 'M12 3v18M5.5 8h13M7 21h10',
+  // bouclier + coche (sécurité)
+  'shield-check': 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Zm-2.5 9l2 2 3.5-4',
+  // serveur / infrastructure
+  server: 'M6 8h12v9H6V8Zm3-3h6a2 2 0 0 1 2 2v1H5V7a2 2 0 0 1 2-2Zm-1 15h10',
+  // horloge (délais)
+  clock: 'M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  // bouclier (propriété / confiance)
+  shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z',
+  // messagerie (100 % par écrit)
+  message: 'M4 5h16v12H8l-4 4V5Zm4 4h8M8 12h5',
+  // base de données (sauvegardes)
+  database:
+    'M12 3c4.4 0 8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6c0-1.7 3.6-3 8-3Zm-8 6c0 1.7 3.6 3 8 3s8-1.3 8-3',
+};
+
+const { name, classList = [] } = Astro.props as {
+  name: string;
+  classList?: string[];
+};
+
+const d = paths[name];
+if (!d) {
+  // Le schéma partagé borne déjà les valeurs ; ce garde-fou couvre l'inconnu
+  // (ex. nom ajouté dans site-kit sans icône ici) avec une erreur lisible.
+  throw new Error(`Icône inconnue : « ${name} » (connues : ${Object.keys(paths).join(', ')})`);
+}
+---
+
+<svg
+  aria-hidden="true"
+  class={classList.join(' ')}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+>
+  <path d={d} stroke-linecap="round" stroke-linejoin="round" />
+</svg>

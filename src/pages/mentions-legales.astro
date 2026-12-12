@@ -1,8 +1,11 @@
 ---
+import { SiteConfigSchema } from '@emenella/site-kit';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import { SITE } from '@/lib/config';
+import siteJson from '@/content/site/fr.json';
+
+const site = SiteConfigSchema.parse(siteJson);
 
 const section = 'mt-10';
 const h2 = 'font-display text-xl font-semibold text-slate-900 dark:text-white';
@@ -11,11 +14,12 @@ const year = new Date().getFullYear();
 ---
 
 <BaseLayout
-  title="Mentions légales"
+  title="Mentions légales — Emenella"
   description="Mentions légales du site Emenella — Erwan Menella, développeur freelance (micro-entreprise), 100 % à distance, 100 % par écrit."
   pageUrl="/mentions-legales"
+  site={site}
 >
-  <Header />
+  <Header site={site} />
   <main id="contenu" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
     <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
       Mentions légales
@@ -24,7 +28,7 @@ const year = new Date().getFullYear();
     <section class={section} aria-labelledby="ml-editeur">
       <h2 id="ml-editeur" class={h2}>Éditeur du site</h2>
       <p class={p}>
-        Le site <strong>{SITE.name}</strong> est édité par <strong>{SITE.owner}</strong>,
+        Le site <strong>{site.brand.name}</strong> est édité par <strong>{site.brand.owner}</strong>,
         développeur freelance (diplômé de l'École 42), exerce en micro-entreprise (en cours de
         création).
       </p>
@@ -34,8 +38,8 @@ const year = new Date().getFullYear();
       </p>
       <p class={p}>
         Contact (100&nbsp;% par écrit, aucun téléphone) :
-        <a href={`mailto:${SITE.email}`} class="text-primary underline dark:text-primary-soft">{SITE.email}</a>
-        ou via Discord (handle «&nbsp;{SITE.discordHandle}&nbsp;»).
+        <a href={`mailto:${site.contact.email}`} class="text-primary underline dark:text-primary-soft">{site.contact.email}</a>
+        ou via Discord (handle «&nbsp;{site.contact.discordHandle}&nbsp;»).
       </p>
     </section>
 
@@ -56,7 +60,7 @@ const year = new Date().getFullYear();
       <h2 id="ml-propriete" class={h2}>Propriété intellectuelle</h2>
       <p class={p}>
         L'ensemble des éléments du site (textes, visuels, logos) est la propriété de
-        {SITE.owner} ou de ses ayants droit. Toute reproduction, représentation ou diffusion,
+        {site.brand.owner} ou de ses ayants droit. Toute reproduction, représentation ou diffusion,
         totale ou partielle, sans autorisation écrite préalable est interdite.
       </p>
     </section>
@@ -78,7 +82,7 @@ const year = new Date().getFullYear();
       </p>
     </section>
 
-    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {SITE.name} — mis à jour en {year}</p>
+    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mis à jour en {year}</p>
   </main>
-  <Footer />
+  <Footer site={site} />
 </BaseLayout>

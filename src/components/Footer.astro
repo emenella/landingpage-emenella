@@ -1,7 +1,12 @@
 ---
-import { SITE } from '@/lib/config';
+import type { SiteConfig } from '@emenella/site-kit';
 
-/** Footer (AGENTS.md §5.11) : repères légaux + rappel du positionnement. */
+/**
+ * Footer : repères légaux + rappel du positionnement.
+ * Data-driven : liens, tagline et contact viennent de la configuration du site
+ * (src/content/site/{lang}.json — schéma SiteConfig de @emenella/site-kit).
+ */
+const { site } = Astro.props as { site: SiteConfig };
 const year = new Date().getFullYear();
 const anchorLink =
   'text-sm text-slate-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -10,26 +15,24 @@ const anchorLink =
 <footer class="bg-slate-950 py-12 text-slate-300">
   <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center sm:px-6">
     <p class="font-display text-xl font-bold tracking-tight text-white">
-      Emenella
+      {site.brand.name}
     </p>
 
     <nav aria-label="Liens du pied de page" class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-      <a href="/#offres" class={anchorLink}>Offres</a>
-      <a href="/#processus" class={anchorLink}>Comment ça marche</a>
-      <a href="/#faq" class={anchorLink}>FAQ</a>
-      <a href="/mentions-legales" class={anchorLink}>Mentions légales</a>
-      <a href="/confidentialite" class={anchorLink}>Politique de confidentialité</a>
+      {site.footer.links.map((link) => (
+        <a href={link.href} class={anchorLink}>{link.label}</a>
+      ))}
     </nav>
 
     <p class="max-w-xl text-sm leading-relaxed text-slate-400">
-      {SITE.owner} — Développeur freelance, 100&nbsp;% à distance, 100&nbsp;% par écrit. (École 42)
+      {site.brand.owner} — {site.footer.tagline}
       <br />
       Contact&nbsp;:&nbsp;
-      <a href={`mailto:${SITE.email}`} class="text-slate-200 underline hover:text-white">
-        {SITE.email}
+      <a href={`mailto:${site.contact.email}`} class="text-slate-200 underline hover:text-white">
+        {site.contact.email}
       </a>
     </p>
 
-    <p class="text-xs text-slate-400">© {year} {SITE.name}</p>
+    <p class="text-xs text-slate-400">© {year} {site.brand.name}</p>
   </div>
 </footer>

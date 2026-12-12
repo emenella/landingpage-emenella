@@ -1,0 +1,38 @@
+---
+import Accordion from '../ui/accordion.astro';
+import { mdInline } from '@/lib/markdown';
+import type { FaqBlock } from '@emenella/site-kit';
+
+/**
+ * FAQ (bloc « faq ») : accordéon, un seul item ouvert à la fois.
+ * Les réponses sont du Markdown léger → rendu en HTML fragment (mdInline).
+ * Le JSON-LD « FAQPage » est généré par la route à partir de ces données
+ * (src/lib/jsonld.ts), pas ici.
+ */
+const { data } = Astro.props as { data: FaqBlock };
+const { heading, intro, items, id } = data;
+
+const accordionItems = items.map((item, index) => ({
+  id: `faq-${index + 1}`,
+  question: item.question,
+  answer: mdInline(item.answer),
+  html: true,
+}));
+---
+
+<section id={id} class="bg-slate-50 py-20 dark:bg-slate-900/40 md:py-24" aria-labelledby="faq-titre">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    <h2
+      id="faq-titre"
+      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+    >
+      {heading}
+    </h2>
+    {intro && (
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(intro)} />
+    )}
+    <div class="mt-8">
+      <Accordion items={accordionItems} />
+    </div>
+  </div>
+</section>

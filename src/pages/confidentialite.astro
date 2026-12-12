@@ -1,8 +1,11 @@
 ---
+import { SiteConfigSchema } from '@emenella/site-kit';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import { SITE } from '@/lib/config';
+import siteJson from '@/content/site/fr.json';
+
+const site = SiteConfigSchema.parse(siteJson);
 
 const section = 'mt-10';
 const h2 = 'font-display text-xl font-semibold text-slate-900 dark:text-white';
@@ -11,17 +14,18 @@ const year = new Date().getFullYear();
 ---
 
 <BaseLayout
-  title="Politique de confidentialité"
+  title="Politique de confidentialité — Emenella"
   description="Politique de confidentialité d'Emenella : quelles données sont collectées via le formulaire de devis, à quelles fins, et quels droits vous avez."
   pageUrl="/confidentialite"
+  site={site}
 >
-  <Header />
+  <Header site={site} />
   <main id="contenu" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
     <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
       Politique de confidentialité
     </h1>
     <p class={p}>
-      Cette politique décrit comment {SITE.name} ({SITE.owner}) traite vos données personnelles
+      Cette politique décrit comment {site.brand.name} ({site.brand.owner}) traite vos données personnelles
       lorsque vous utilisez ce site. Elle tient compte du RGPD (règlement européen sur la
       protection des données).
     </p>
@@ -29,15 +33,15 @@ const year = new Date().getFullYear();
     <section class={section} aria-labelledby="pc-responsable">
       <h2 id="pc-responsable" class={h2}>Responsable du traitement</h2>
       <p class={p}>
-        {SITE.owner}, développeur freelance (micro-entreprise), contact :
-        <a href={`mailto:${SITE.email}`} class="text-primary underline dark:text-primary-soft">{SITE.email}</a>.
+        {site.brand.owner}, développeur freelance (micro-entreprise), contact :
+        <a href={`mailto:${site.contact.email}`} class="text-primary underline dark:text-primary-soft">{site.contact.email}</a>.
       </p>
     </section>
 
     <section class={section} aria-labelledby="pc-donnees">
       <h2 id="pc-donnees" class={h2}>Données collectées et finalités</h2>
       <p class={p}>
-        Uniquement via le formulaire de devis : votre <strong>nom</strong>, votre adresse
+        Uniquement via le formulaire de devis : votre adresse
         <strong>email</strong>, le <strong>lien vers votre projet</strong> (facultatif) et la
         <strong>description de votre besoin</strong>.
       </p>
@@ -84,8 +88,8 @@ const year = new Date().getFullYear();
         <strong>rectification</strong>, d'<strong>effacement</strong>, d'
         <strong>opposition</strong> et de <strong>limitation</strong> concernant vos données.
         Pour l'exercer, écrivez à
-        <a href={`mailto:${SITE.email}`} class="text-primary underline dark:text-primary-soft">{SITE.email}</a>
-        en indiquant votre nom et votre adresse email. Réponse sous 30&nbsp;jours.
+        <a href={`mailto:${site.contact.email}`} class="text-primary underline dark:text-primary-soft">{site.contact.email}</a>
+        en indiquant votre adresse email. Réponse sous 30&nbsp;jours.
       </p>
     </section>
 
@@ -105,7 +109,7 @@ const year = new Date().getFullYear();
       </p>
     </section>
 
-    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {SITE.name} — mise à jour en {year}</p>
+    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mise à jour en {year}</p>
   </main>
-  <Footer />
+  <Footer site={site} />
 </BaseLayout>
