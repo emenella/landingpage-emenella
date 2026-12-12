@@ -6,24 +6,24 @@
 # fait via wrangler sur la config générée par le build, dist/server/wrangler.json.)
 #
 # Environnements :
-# - push `main`    → production (worker `landingpage-emenella`, emenella.fr)
 # - push `staging` → Worker Preview « staging » : URL stable
 #   `staging-landingpage-emenella.<compte>.workers.dev` (noindex auto),
 #   mise à jour à chaque push
-# - pull request   → Worker Preview « pr-<n°> » : URL commentée dans la PR,
-#   supprimée à la fermeture
+# - pull request (cible `staging`) → Worker Preview « pr-<n°> » : URL commentée
+#   dans la PR, supprimée à la fermeture — gate avant merge vers staging
 #
 # Prérequis GitHub (settings du repo) :
 # - variable  `CLOUDFLARE_ACCOUNT_ID`  (ID du compte Cloudflare)
+# - secret    `CLOUDFLARE_API_TOKEN`    (déploiements wrangler)
 # - secret    `CLOUDFLARE_EMAIL_TOKEN` (permission « Email Sending Write »)
-name: CI/CD
+name: Deploy (staging)
 
 on:
   push:
-    branches: [main, staging]
+    branches: [staging]
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    branches: [main, staging]
+    branches: [staging]
 
 permissions:
   contents: read
@@ -32,7 +32,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -71,28 +71,6 @@ jobs:
           name: dist
           path: dist
           if-no-files-found: error
-
-  deploy:
-    name: Deploy (Cloudflare)
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Download dist
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-
-      - name: Deploy with Wrangler
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: deploy --config dist/server/wrangler.json
 
   # Les Worker Previews n'héritent pas des vars/secrets du worker de prod :
   # on (re)les fournit à chaque déploiement de preview (--var + --secrets-file),
