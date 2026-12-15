@@ -13,7 +13,7 @@ import type { ContactBlock } from '@emenella/site-kit';
  * - champs minimum : email, besoin (liste), case RGPD obligatoire ;
  *   « Lien du projet » : affiché pour CI/CD + sauvegardes, Sauvetage, Maintenance ;
  *   « Description du projet » : affiché pour Mise en ligne, Création landing page, Création site WordPress, Autre ;
- * - anti-spam : honeypot « website » (champ caché) + validation serveur ; pas de reCAPTCHA ;
+ * - anti-spam : honeypot « website » (champ caché) + Cloudflare Turnstile + validation serveur ;
  * - envoi : POST /api/contact (endpoint Astro) ; confirmation affichée immédiatement.
  */
 const { data } = Astro.props as { data: ContactBlock };
@@ -189,7 +189,18 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
           <p id="rgpd-error" class={fieldError} hidden></p>
         </div>
 
-        <div class="pt-2">
+        <div class="pt-2 space-y-4">
+          <!-- Cloudflare Turnstile — anti-spam (AGENTS.md §7.3) -->
+          <div class="flex justify-center">
+            <div
+              class="cf-turnstile"
+              data-sitekey="0x4AAAAAAAS3jGp8J9gKxVZP"
+              data-callback="turnstileCallback"
+              data-theme="auto"
+            ></div>
+          </div>
+          <input type="hidden" name="turnstile" id="turnstile" />
+
           <Button type="submit" size="lg" classList={['w-full sm:w-auto'].join(' ')}>
             <span data-label>Envoyer ma demande</span>
           </Button>
@@ -204,7 +215,12 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 </section>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('#devis-form');
+  // Cloudflare Turnstile callback — stocke le token dans le champ caché (global pour le data-callback)
+  (window as unknown as { turnstileCallback?: (token: string) => void }).turnstileCallback = (token: string) => {
+    document.getElementById('turnstile')?.setAttribute('value', token);
+  };
+
+  const form = document.querySelector('#devis-form') as HTMLFormElement | null;
   if (form) {
     const successBox = document.getElementById('devis-success');
     const errorBox = document.getElementById('devis-error');
@@ -222,7 +238,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       'Autre',
     ]);
 
-    const select = form.querySelector<HTMLSelectElement>('select[name="besoin"]');
+    const select = form.querySelector('select[name="besoin"]') as HTMLSelectElement | null;
     const prefillHint = document.getElementById('besoin-prefill');
 
     /**
@@ -335,7 +351,15 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         description: String(fd.get('description') ?? ''),
         rgpd: fd.get('rgpd') ? 'true' : 'false',
         website: String(fd.get('website') ?? ''),
+        turnstile: String(fd.get('turnstile') ?? ''),
       };
+
+      // Vérification Turnstile côté client (token manquant)
+      if (!data.turnstile || data.turnstile.trim() === '') {
+        errorBox?.classList.remove('hidden');
+        if (errorBox) errorBox.textContent = 'Spam detection failed. Please complete the security check and try again.';
+        return;
+      }
 
       const firstInvalid = validate(data);
       if (firstInvalid) {
@@ -358,6 +382,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             description: data.description,
             rgpd: data.rgpd === 'true',
             website: data.website,
+            turnstile: data.turnstile,
           }),
         });
         const payload = (await response.json().catch(() => null)) as {
