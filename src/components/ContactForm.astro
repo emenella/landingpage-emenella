@@ -279,22 +279,28 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       const need = new URLSearchParams(hash.slice(queryIndex + 1)).get('besoin');
       if (!need || !NEEDS.has(need)) return;
 
-      if (select) select.value = need;
+      if (select) {
+        select.value = need;
+        // Déclenche l'event change pour mettre à jour les champs conditionnels
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       if (prefillHint) {
         prefillHint.textContent = `Pré-réglé sur « ${need} » — changez librement si besoin.`;
         prefillHint.hidden = false;
       }
-      // Le navigateur n'a pas trouvé d'élément id « devis?besoin=… » : on scrolle nous-mêmes.
-      document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Scroll explicite avec délai pour s'assurer que le DOM est prêt
+      setTimeout(() => {
+        document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
       if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
     };
 
     window.addEventListener('hashchange', () => {
       applyNeedPrefill();
-      syncProjectFields();
     });
 
-    applyNeedPrefill();
+    // Appel initial au chargement (avec délai pour s'assurer que le DOM est prêt)
+    setTimeout(applyNeedPrefill, 50);
     syncProjectFields();
 
     const setFieldError = (id: string, message: string | null) => {
