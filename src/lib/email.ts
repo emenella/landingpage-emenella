@@ -70,8 +70,8 @@ export async function sendContactEmails(
     env.NOTIFY_ME.send({
       to: ADMIN_TO,
       from: EMAIL_FROM,
-      replyTo: v.email,
       subject,
+      replyTo: v.email,
       html: htmlRequest,
       text: linesRequest.join('\n'),
     }),
