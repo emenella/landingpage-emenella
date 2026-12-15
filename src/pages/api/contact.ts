@@ -89,9 +89,10 @@ export async function POST({ request }: APIContext) {
   }
 
   // Vérification Turnstile (anti-spam)
-  const turnstileToken = (payload as Record<string, unknown>)?.turnstile as string | undefined;
+  // Le champ cf-turnstile-response est ajouté automatiquement par le widget Turnstile
+  const turnstileToken = (payload as Record<string, unknown>)?.['cf-turnstile-response'] as string | undefined;
   if (!turnstileToken || turnstileToken.trim() === '') {
-    return json({ ok: false, message: 'Spam detection failed. Please complete the security check and try again.' }, 403);
+    return json({ ok: false, message: 'Spam detection failed. Please complete the security check and try again.' }, 400);
   }
 
   const turnstileResult = await verifyTurnstile(turnstileToken);

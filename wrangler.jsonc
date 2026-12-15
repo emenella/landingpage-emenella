@@ -20,7 +20,10 @@
   ],
   "vars": {
     // variables non sensibles (surchargeables dans le dashboard Cloudflare)
-    "EMAIL_FROM": "noreply@emenella.fr"
+    "EMAIL_FROM": "noreply@emenella.fr",
+    // Turnstile — site key publique (à remplacer par ta vraie clé après création du widget)
+    // Dashboard Cloudflare → Turnstile → ton site → copier la site key
+    "PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAAS3jGp8J9gKxVZP"
   },
   "observability": {
     "logs": {

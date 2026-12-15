@@ -191,15 +191,14 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
         <div class="pt-2 space-y-4">
           <!-- Cloudflare Turnstile — anti-spam (AGENTS.md §7.3) -->
+          <!-- Le widget ajoute automatiquement le champ cf-turnstile-response -->
           <div class="flex justify-center">
             <div
               class="cf-turnstile"
-              data-sitekey="0x4AAAAAAAS3jGp8J9gKxVZP"
-              data-callback="turnstileCallback"
+              data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
               data-theme="auto"
             ></div>
           </div>
-          <input type="hidden" name="turnstile" id="turnstile" />
 
           <Button type="submit" size="lg" classList={['w-full sm:w-auto'].join(' ')}>
             <span data-label>Envoyer ma demande</span>
@@ -215,11 +214,6 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 </section>
 
 <script>
-  // Cloudflare Turnstile callback — stocke le token dans le champ caché (global pour le data-callback)
-  (window as unknown as { turnstileCallback?: (token: string) => void }).turnstileCallback = (token: string) => {
-    document.getElementById('turnstile')?.setAttribute('value', token);
-  };
-
   const form = document.querySelector('#devis-form') as HTMLFormElement | null;
   if (form) {
     const successBox = document.getElementById('devis-success');
@@ -351,7 +345,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         description: String(fd.get('description') ?? ''),
         rgpd: fd.get('rgpd') ? 'true' : 'false',
         website: String(fd.get('website') ?? ''),
-        turnstile: String(fd.get('turnstile') ?? ''),
+        turnstile: String(fd.get('cf-turnstile-response') ?? ''),
       };
 
       // Vérification Turnstile côté client (token manquant)
@@ -419,4 +413,11 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       }
     });
   }
+
+  // Chargement du script Turnstile (ajouté dynamiquement pour éviter le blocage du rendu)
+  const turnstileScript = document.createElement('script');
+  turnstileScript.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  turnstileScript.async = true;
+  turnstileScript.defer = true;
+  document.head.appendChild(turnstileScript);
 </script>

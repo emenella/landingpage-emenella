@@ -1,10 +1,11 @@
-# Configuration de l'envoi d'emails — Cloudflare Email Service
+# Configuration de l'envoi d'emails — Cloudflare Email Service + Turnstile
 
 ## Vue d'ensemble
 
-Le formulaire de contact utilise les **bindings `send_email`** du Cloudflare Email Service pour envoyer :
-1. Une notification à `contact@emenella.fr` (avec Reply-To = email du visiteur)
-2. Un email de confirmation au visiteur
+Le formulaire de contact utilise :
+1. Les **bindings `send_email`** du Cloudflare Email Service pour l'envoi des emails
+2. **Cloudflare Turnstile** pour la protection anti-spam
+3. Un **honeypot** (champ caché `website`) comme protection supplémentaire
 
 ## Prérequis
 
@@ -23,22 +24,45 @@ L'adresse `noreply@emenella.fr` doit être configurée comme adresse d'envoi aut
 ## Configuration locale (`.dev.vars`)
 
 ```bash
-# Anti-spam — Cloudflare Turnstile (clé secrète)
-# Générer un site Turnstile dans le dashboard Cloudflare (mode « Managed »)
-# Site key publique → dans src/components/ContactForm.astro
+# Anti-spam — Cloudflare Turnstile (clés de test)
+# Docs : https://developers.cloudflare.com/turnstile/get-started/test-keys/
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 ```
 
+Le fichier `.dev.vars` est ignoré par git (voir `.gitignore`).
+
 ## Configuration production (Dashboard Cloudflare)
 
-### Variables d'environnement (Secrets)
-Dans le dashboard Cloudflare → Workers & Pages → `landingpage-emenella` → Settings → Variables :
+### 1. Créer un site Turnstile
 
-| Variable | Type | Description |
-|---|---|---|
-| `TURNSTILE_SECRET_KEY` | Secret | Clé secrète Turnstile (anti-spam) |
+1. Dashboard Cloudflare → **Turnstile** → **Add site**
+2. Remplir :
+   - **Name** : `emenella.fr - Formulaire contact`
+   - **Domains** : `emenella.fr`, `www.emenella.fr`
+   - **Mode** : **Managed** (recommandé — le moins intrusif)
+3. Copier les clés :
+   - **Site key** (publique) : `0x4AAAAAA...`
+   - **Secret key** (privée) : `0x4AAAAAA...`
 
-### Bindings Email
+### 2. Définir les variables dans `wrangler.jsonc`
+
+```jsonc
+{
+  "vars": {
+    "EMAIL_FROM": "noreply@emenella.fr",
+    "PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAA..." // ← ta site key Turnstile
+  }
+}
+```
+
+### 3. Définir le secret Turnstile
+
+```bash
+wrangler secret put TURNSTILE_SECRET_KEY
+# → entre la secret key Turnstile quand invité
+```
+
+### 4. Bindings Email
 Définis dans `wrangler.jsonc` :
 
 ```jsonc
@@ -59,17 +83,41 @@ Définis dans `wrangler.jsonc` :
 - `NOTIFY_ME` : ne peut envoyer qu'à `contact@emenella.fr` (notification admin)
 - `EMAIL` : ne peut envoyer qu'en tant que `noreply@emenella.fr` (confirmation client)
 
-## Cloudflare Turnstile (anti-spam)
+## Fonctionnement de Turnstile
 
-### Configuration
-1. Dashboard Cloudflare → Turnstile → Add site
-2. Nom : `emenella.fr - Formulaire contact`
-3. Domaines : `emenella.fr`, `www.emenella.fr`
-4. Mode : **Managed** (recommandé — le moins intrusif)
+### Côté formulaire (`src/components/ContactForm.astro`)
 
-### Clés
-- **Site key** (publique) : `0x4AAAAAAAS3jGp8J9gKxVZP` → dans `src/components/ContactForm.astro`
-- **Secret key** (privée) : à définir dans `.dev.vars` (local) et dashboard (prod)
+1. **Chargement du script** : `https://challenges.cloudflare.com/turnstile/v0/api.js`
+2. **Widget** : `<div class="cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}>`
+3. **Champ automatique** : Turnstile ajoute `cf-turnstile-response` au formulaire
+
+### Côté API (`src/pages/api/contact.ts`)
+
+Ordre des vérifications :
+
+1. **Honeypot** (`website`) : si rempli → 200 OK silencieux (rejet bot)
+2. **Turnstile** (`cf-turnstile-response`) :
+   - Si absent → 400 Bad Request
+   - Si invalide → 403 Forbidden
+3. **Validation payload** : email, besoin, RGPD
+4. **Envoi emails** : uniquement si tout est valide
+
+Vérification Turnstile :
+
+```typescript
+const response = await fetch(
+  'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+  {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: turnstileToken,
+      // optionnel : remoteip: request.headers.get('cf-connecting-ip')
+    }),
+  }
+);
+```
 
 ## Tests en local
 
@@ -110,21 +158,25 @@ Les types sont écrits dans `worker-configuration.d.ts`.
 
 ## Gestion des erreurs
 
-- **Honeypot** : si le champ caché `website` est rempli → rejet silencieux (log + 200 OK)
-- **Turnstile invalide** : erreur 403 avec message « Spam detection failed »
-- **Échec d'envoi** : erreur 502 avec message invitant à contacter `contact@emenella.fr`
-- **Un seul email échoue** : log d'erreur mais l'utilisateur reçoit un succès (l'autre email est envoyé)
+| Cas | Code HTTP | Message | Action |
+|---|---|---|---|
+| Honeypot rempli | 200 OK | (aucun) | Rejet silencieux (log warning) |
+| Turnstile absent | 400 | « Spam detection failed. Please complete the security check and try again. » | Aucun email envoyé |
+| Turnstile invalide | 403 | « Spam detection failed. Please try again. » | Aucun email envoyé |
+| Validation payload | 400 | Erreurs de champ | Aucun email envoyé |
+| Échec d'envoi | 502 | « Sending failed. Please try again in a moment… » | Log erreur |
+| Un seul email échoue | 200 OK | Succès | Log erreur, l'autre email est envoyé |
 
 ## Fichiers modifiés
 
 | Fichier | Description |
 |---|---|
-| `wrangler.jsonc` | Bindings `send_email` + variable `EMAIL_FROM` |
+| `wrangler.jsonc` | Bindings `send_email` + `PUBLIC_TURNSTILE_SITE_KEY` |
 | `src/lib/email.ts` | Envoi via bindings (remplace l'API REST) |
-| `src/pages/api/contact.ts` | Validation Turnstile + accès à `env` |
-| `src/components/ContactForm.astro` | Widget Turnstile + callback |
-| `.dev.vars` | `TURNSTILE_SECRET_KEY` (local) |
-| `.env.example` | Documentation des variables |
+| `src/pages/api/contact.ts` | Vérification Turnstile (`cf-turnstile-response`) + honeypot |
+| `src/components/ContactForm.astro` | Widget Turnstile + script + lecture du champ auto |
+| `.dev.vars` | `TURNSTILE_SECRET_KEY` (clé de test locale) |
+| `.env.example` | Documentation des variables publiques et secrets |
 | `worker-configuration.d.ts` | Types TypeScript (généré par `wrangler types`) |
 
 ## Migration depuis l'API REST
@@ -141,12 +193,47 @@ Après :
 
 ## Checklist de mise en production
 
+### Email Service
 - [ ] Domaine `emenella.fr` onboardé dans Email Service
 - [ ] Adresse `noreply@emenella.fr` configurée comme sender autorisé
 - [ ] Plan Workers Paid activé
-- [ ] Site Turnstile créé (mode Managed)
-- [ ] Secret `TURNSTILE_SECRET_KEY` défini dans le dashboard
 - [ ] Bindings `NOTIFY_ME` et `EMAIL` configurés dans `wrangler.jsonc`
-- [ ] Test d'envoi réel effectué (avec `--remote` ou en prod)
+
+### Turnstile
+- [ ] Site Turnstile créé (mode « Managed »)
+- [ ] Domaines `emenella.fr` et `www.emenella.fr` ajoutés
+- [ ] Site key copiée dans `wrangler.jsonc` (`PUBLIC_TURNSTILE_SITE_KEY`)
+- [ ] Secret key définie avec `wrangler secret put TURNSTILE_SECRET_KEY`
+
+### Validation
 - [ ] Types régénérés (`wrangler types`)
 - [ ] Build validé (`pnpm build`)
+- [ ] Test d'envoi réel effectué (avec `--remote` ou en prod)
+- [ ] Test Turnstile : formulaire soumis sans compléter → erreur 400
+- [ ] Test honeypot : champ `website` rempli → 200 OK silencieux
+
+## Commandes utiles
+
+```bash
+# Définir le secret Turnstile en production
+wrangler secret put TURNSTILE_SECRET_KEY
+
+# Régénérer les types TypeScript
+pnpm dlx wrangler types
+
+# Test local avec bindings distants
+pnpm dev -- --remote
+
+# Build production
+pnpm build
+
+# Déploiement
+git push  # → GitHub Actions deploy
+```
+
+## Ressources
+
+- [Cloudflare Email Service — Workers API](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)
+- [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/)
+- [Turnstile — Test keys](https://developers.cloudflare.com/turnstile/get-started/test-keys/)
+- [Turnstile — Siteverify API](https://developers.cloudflare.com/turnstile/troubleshooting/api/#siteverify-endpoint)
