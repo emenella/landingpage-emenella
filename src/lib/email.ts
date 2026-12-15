@@ -69,6 +69,7 @@ export async function sendContactEmails(
   const results = await Promise.allSettled([
     env.NOTIFY_ME.send({
       to: ADMIN_TO,
+      from: EMAIL_FROM,
       replyTo: v.email,
       subject,
       html: htmlRequest,
