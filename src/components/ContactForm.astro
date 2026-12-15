@@ -19,13 +19,13 @@ import type { ContactBlock } from '@emenella/site-kit';
 const { data } = Astro.props as { data: ContactBlock };
 const sectionId = data.id ?? 'devis';
 const NEEDS = [
-  'Sauvetage',
-  'Mise en ligne',
-  'CI/CD + sauvegardes',
-  'Maintenance',
-  'Landing page',
-  'WordPress',
-  'Autre',
+  'sauvetage',
+  'mise-en-ligne',
+  'ci-cd-sauvegardes',
+  'maintenance',
+  'landing-page',
+  'wordpress',
+  'autre',
 ];
 
 const fieldError = 'mt-1.5 text-sm font-medium text-error';
@@ -238,17 +238,17 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
     /**
      * Champs « Lien du projet » et « Description du projet » conditionnels au besoin :
-     * lien pour les besoins sur un projet déployable (Sauvetage, CI/CD + sauvegardes, Maintenance),
-     * description pour les autres (Mise en ligne, Landing page, WordPress, Autre — le projet
+     * lien pour les besoins sur un projet déployable (sauvetage, ci-cd-sauvegardes, maintenance),
+     * description pour les autres (mise-en-ligne, landing-page, wordpress, autre — le projet
      * n'a pas encore de lien public ou n'existe pas). Masqués (hidden + disabled → exclus de
      * l'arbre a11y et de FormData) ; la valeur déjà saisie est conservée au changement de besoin.
      */
-    const LINK_NEEDS = new Set(['Sauvetage', 'CI/CD + sauvegardes', 'Maintenance']);
+    const LINK_NEEDS = new Set(['sauvetage', 'ci-cd-sauvegardes', 'maintenance']);
     const DESCRIPTION_NEEDS = new Set([
-      'Mise en ligne',
-      'Landing page',
-      'WordPress',
-      'Autre',
+      'mise-en-ligne',
+      'landing-page',
+      'wordpress',
+      'autre',
     ]);
     const lienField = document.getElementById('lien-field');
     const lienInput = form.querySelector('input[name="lien"]');

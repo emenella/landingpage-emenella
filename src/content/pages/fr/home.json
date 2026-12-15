@@ -93,38 +93,38 @@
           "name": "🚑 Sauvetage de projet",
           "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
           "price": "100 €",
-          "need": "Sauvetage",
+          "need": "sauvetage",
           "featured": true
         },
         {
           "name": "Mise en ligne",
           "detail": "Déploiement Cloudflare, domaine, HTTPS, configuration de base",
           "price": "150 €",
-          "need": "Mise en ligne"
+          "need": "mise-en-ligne"
         },
         {
           "name": "CI/CD + sauvegardes",
           "detail": "Pipeline GitHub Actions + sauvegardes quotidiennes + test de restauration",
           "price": "300 €",
-          "need": "CI/CD + sauvegardes"
+          "need": "ci-cd-sauvegardes"
         },
         {
           "name": "Maintenance mensuelle",
           "detail": "2 formules fixes : 40 €/mois (4 h) et 90 €/mois (8 h)",
           "price": "40 €/mois",
-          "need": "Maintenance"
+          "need": "maintenance"
         },
         {
           "name": "Landing page",
           "detail": "1–2 pages, responsive, formulaire, SEO de base",
           "price": "300 €",
-          "need": "Landing page"
+          "need": "landing-page"
         },
         {
           "name": "Site WordPress",
           "detail": "4–5 pages, thème standard + customisation légère, sécurité, 1 h de formation",
           "price": "400 €",
-          "need": "WordPress"
+          "need": "wordpress"
         }
       ],
       "footnote": "Devis définitif selon périmètre — réponse sous 48 h.",

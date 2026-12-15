@@ -18,13 +18,13 @@ export interface ContactValues {
 export type ContactErrors = Partial<Record<'email' | 'lien' | 'besoin' | 'rgpd', string>>;
 
 export const NEEDS = [
-  'Sauvetage',
-  'Mise en ligne',
-  'CI/CD + sauvegardes',
-  'Maintenance',
-  'Landing page',
-  'WordPress',
-  'Autre',
+  'sauvetage',
+  'mise-en-ligne',
+  'ci-cd-sauvegardes',
+  'maintenance',
+  'landing-page',
+  'wordpress',
+  'autre',
 ] as const;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
