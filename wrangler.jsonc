@@ -8,5 +8,11 @@
   "vars": {
     // variables non sensibles (surchargeables dans le dashboard Cloudflare)
     "EMAIL_FROM": "contact@emenella.fr"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   }
 }
