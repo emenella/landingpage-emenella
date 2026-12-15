@@ -2,8 +2,9 @@
  * Envoi des emails de demande de devis — AGENTS.md §7.3.
  *
  * Le site est serverless (Workers) : pas de SMTP brut. L'envoi passe par
- * l'**API REST du Cloudflare Email Service** vers contact@emenella.fr
- * (boîte O2Switch) + confirmation écrite au client.
+ * les **bindings send_email du Cloudflare Email Service** :
+ * - NOTIFY_ME : ne peut envoyer qu'à contact@emenella.fr (notification admin)
+ * - EMAIL : ne peut envoyer qu'en tant que noreply@emenella.fr (confirmation client)
  *
  * Setup dashboard (cf. README « À faire avant mise en production ») :
  * - domaine `emenella.fr` « on-boarded » dans Email Sending (le dashboard crée
@@ -11,74 +12,14 @@
  * - plan **Workers Paid** requis pour envoyer vers les adresses clients
  *   (le plan free ne permet que des destinations « vérifiées »).
  *
- * Variables d'environnement (runtimes — `process.env`, définies sur
- * Cloudflare / `.dev.vars` en local ; cf. .env.example) :
- * - CLOUDFLARE_ACCOUNT_ID : identifiant du compte Cloudflare (obligatoire)
- * - CLOUDFLARE_EMAIL_TOKEN : token API, permission « Email Sending Write »
- *                            (secret, obligatoire pour l'envoi réel)
- * - EMAIL_FROM            : adresse « from » (défaut : contact@emenella.fr)
- * - EMAIL_API_URL         : (test local) URL de base de l'API, pour pointer vers un mock
+ * Bindings requis (wrangler.jsonc) :
+ * - NOTIFY_ME : { name: "NOTIFY_ME", destination_address: "contact@emenella.fr" }
+ * - EMAIL : { name: "EMAIL", allowed_sender_addresses: ["noreply@emenella.fr"] }
  */
 import type { ContactValues } from './validation';
 
-const CF_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
-const CF_EMAIL_TOKEN = process.env.CLOUDFLARE_EMAIL_TOKEN;
-const CF_API_URL = process.env.EMAIL_API_URL || 'https://api.cloudflare.com/client/v4';
-const EMAIL_FROM = process.env.EMAIL_FROM || 'contact@emenella.fr';
 const ADMIN_TO = 'contact@emenella.fr';
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/\n/g, '<br />');
-}
-
-async function cfSend(params: {
-  to: string;
-  replyTo?: string;
-  subject: string;
-  html: string;
-  text: string;
-}): Promise<void> {
-  if (!CF_ACCOUNT_ID || !CF_EMAIL_TOKEN) {
-    throw new Error(
-      'CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_EMAIL_TOKEN missing — email sending is disabled (see .env.example).',
-    );
-  }
-
-  const response = await fetch(`${CF_API_URL}/accounts/${CF_ACCOUNT_ID}/email/sending/send`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${CF_EMAIL_TOKEN}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: { address: EMAIL_FROM, name: 'Emenella' },
-      to: params.to,
-      ...(params.replyTo ? { reply_to: params.replyTo } : {}),
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-    }),
-  });
-
-  if (!response.ok) {
-    // Format d'erreur API : { success: false, errors: [{ code, message }] }
-    let detail = (await response.text()).slice(0, 500);
-    try {
-      const parsed = JSON.parse(detail) as { errors?: { code?: number; message?: string }[] };
-      if (parsed.errors?.length) {
-        detail = parsed.errors.map((e) => `${e.code ?? ''} ${e.message ?? ''}`.trim()).join('; ');
-      }
-    } catch {
-      /* corps non JSON — on garde le texte brut */
-    }
-    throw new Error(`Cloudflare Email Service error ${response.status}: ${detail}`);
-  }
-}
+const EMAIL_FROM = 'noreply@emenella.fr';
 
 /**
  * Envoie :
@@ -88,10 +29,14 @@ async function cfSend(params: {
  * `reference` (ex. « DEV-2026-482 ») identifie la demande : sujet du mail interne
  * + corps du mail de confirmation (le client peut la citer dans ses réponses).
  */
-export async function sendContactEmails(v: ContactValues, reference: string): Promise<void> {
+export async function sendContactEmails(
+  v: ContactValues,
+  reference: string,
+  env: Record<string, { send: (message: unknown) => Promise<unknown> }>
+): Promise<void> {
   const subject = `[${reference}] Nouvelle demande de devis — ${v.besoin} — ${v.email}`;
 
-  const lines = [
+  const linesRequest = [
     `Référence : ${reference}`,
     `Email : ${v.email}`,
     `Lien du projet : ${v.lien || '(aucun)'}`,
@@ -120,19 +65,45 @@ export async function sendContactEmails(v: ContactValues, reference: string): Pr
     '<p style="font-size:12px;color:#64748b">Cet email est la confirmation de votre demande envoyée sur emenella.fr. Aucune action n\u2019est requise.</p>',
   ].join('\n');
 
-  await Promise.all([
-    cfSend({
+  // Envoi parallèle avec isolation des erreurs : on loggue chaque échec individuellement
+  const results = await Promise.allSettled([
+    env.NOTIFY_ME.send({
       to: ADMIN_TO,
       replyTo: v.email,
       subject,
       html: htmlRequest,
-      text: lines.join('\n'),
+      text: linesRequest.join('\n'),
     }),
-    cfSend({
+    env.EMAIL.send({
       to: v.email,
+      from: EMAIL_FROM,
       subject: `Votre demande de devis ${reference} est bien envoyée — Emenella`,
       html: htmlConfirm,
       text: `Bonjour,\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
     }),
   ]);
+
+  // Si les deux échouent, on lance une erreur
+  if (results[0].status === 'rejected' && results[1].status === 'rejected') {
+    console.error('[email] both emails failed', { admin: results[0].reason, client: results[1].reason });
+    throw new Error('Failed to send confirmation emails. Please try again.');
+  }
+
+  // Si un seul échoue, on loggue pour débogage mais on ne bloque pas l'utilisateur
+  if (results[0].status === 'rejected') {
+    console.error('[email] admin email failed', results[0].reason);
+  }
+  if (results[1].status === 'rejected') {
+    console.error('[email] client confirmation email failed', results[1].reason);
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/\n/g, '<br />');
 }

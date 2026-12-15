@@ -19,8 +19,8 @@ Landing page de devis pour **Erwan Menella** (développeur freelance) : mise en 
   Les 3 éléments interactifs — bascule de thème, accordéon FAQ, formulaire — sont du JS
   vanilla minimal (~1 Ko).
 - Formulaire : endpoint `POST /api/contact` (**fichier `.ts`** obligatoire en Astro 7 — un
-  fichier `.astro` est une page, pas un endpoint) → **API REST du Cloudflare Email Service** →
-  `contact@emenella.fr` + confirmation écrite au client.
+  fichier `.astro` est une page, pas un endpoint) → **bindings `send_email` du Cloudflare Email Service** →
+  `contact@emenella.fr` + confirmation écrite au client. Anti-spam : **Cloudflare Turnstile** + honeypot.
 - Analytics : **Plausible**, sans cookies, **pas de bandeau cookies**.
 
 ## Développement
@@ -46,30 +46,28 @@ Le site tourne sur le runtime `workerd` : les variables **runtime** se lisent vi
 
 | Variable | Où | Rôle |
 |---|---|---|
-| `CLOUDFLARE_EMAIL_TOKEN` | **Secret** — dashboard Cloudflare (prod) / `.dev.vars` (local) | Envoi du formulaire (permission « Email Sending Write » uniquement, token dédié distinct du token CI) |
-| `CLOUDFLARE_ACCOUNT_ID` | dashboard (vars) / `.dev.vars` (local) | Identifiant du compte Cloudflare |
-| `EMAIL_FROM` | `wrangler.jsonc` (default) ou dashboard | Adresse « from » (`contact@emenella.fr`) |
-| `EMAIL_API_URL` | `.dev.vars` (test local uniquement) | Pointer l'API vers un mock (`scripts/mock-cloudflare-email.mjs`) |
+| `TURNSTILE_SECRET_KEY` | **Secret** — dashboard Cloudflare (prod) / `.dev.vars` (local) | Anti-spam Turnstile (clé secrète) |
+| `EMAIL_FROM` | `wrangler.jsonc` (default) ou dashboard | Adresse « from » (`noreply@emenella.fr`) |
 | `PLAUSIBLE_DOMAIN`, Discord URL | `src/lib/config.ts` (valeurs stables de la marque) | Analytics / CTA Discord |
 
-**Staging / PR (previews)** : `CLOUDFLARE_EMAIL_TOKEN` (secret GitHub) et
-`CLOUDFLARE_ACCOUNT_ID` (variable GitHub) — cf. [Déploiement](#déploiement).
+**Staging / PR (previews)** : `TURNSTILE_SECRET_KEY` (secret GitHub) — cf. [Déploiement](#déploiement).
 
-- **Local** : créer `.dev.vars` à la racine (gitignored) — voir [.env.example](./.env.example)
-  pour la liste et le mock : `node scripts/mock-cloudflare-email.mjs`.
+- **Local** : créer `.dev.vars` à la racine (gitignored) — voir [.env.example](./.env.example).
 - **Production** : dans le dashboard Cloudflare (Workers → votre worker → Settings) :
-  - `CLOUDFLARE_EMAIL_TOKEN` comme *secret* (token API dédié, permission « Email Sending Write ») ;
-  - `CLOUDFLARE_ACCOUNT_ID` en variable simple ;
+  - `TURNSTILE_SECRET_KEY` comme *secret* ;
   - **prérequis** : domaine `emenella.fr` on-boarded dans **Email Sending** (le dashboard crée
     les enregistrements DNS `cf-bounce.*` automatiquement) et plan **Workers Paid** (envoi vers
     les adresses clients non « vérifiées », cf. docs pricing).
 
+**Documentation complète** : [docs/EMAIL-SETUP.md](./docs/EMAIL-SETUP.md).
+
 ## Structure
 
 ```
-wrangler.jsonc                  # config Cloudflare minimale (le reste est généré par l'adaptateur)
+wrangler.jsonc                  # config Cloudflare (bindings send_email, vars)
 .env.example                    # référence des variables
 .github/workflows/deploy.yml    # CI/CD : lint → build → deploy (wrangler)
+docs/EMAIL-SETUP.md             # guide complet de configuration email + Turnstile
 public/
 ├── og-image.svg / og-image.png # Open Graph 1200×630 (PNG généré par sharp)
 └── robots.txt
@@ -84,26 +82,25 @@ src/
 ├── components/ui/              # button, card, badge, input, label, textarea, select, accordion
 ├── pages/
 │   ├── index.astro             # landing page
-│   ├── api/contact.ts          # POST /api/contact (prerender=false) → Cloudflare Email Service
+│   ├── api/contact.ts          # POST /api/contact (prerender=false) → bindings + Turnstile
 │   ├── mentions-legales.astro
 │   └── confidentialite.astro
 └── lib/
     ├── config.ts               # constantes site (email, Discord, URL)
     ├── validation.ts           # validation formulaire (serveur + miroir client)
-    └── email.ts                # envoi Cloudflare Email Service (demande + confirmation)
+    └── email.ts                # envoi via bindings send_email (demande + confirmation)
 ```
 
 ## À faire avant mise en production (AGENTS.md §11.2 — non bloquant)
 
 - [ ] **Lien Discord final** (invite du serveur) → `src/lib/config.ts` (`discordUrl`)
 - [ ] **Cloudflare Email Service** : domaine `emenella.fr` on-boarded (Email Sending), plan
-  **Workers Paid** actif, `CLOUDFLARE_EMAIL_TOKEN` (secret, permission « Email Sending Write »)
-  + `CLOUDFLARE_ACCOUNT_ID` configurés sur le worker
+  **Workers Paid** actif, bindings `NOTIFY_ME` et `EMAIL` configurés dans `wrangler.jsonc`
+- [ ] **Cloudflare Turnstile** : site créé (mode « Managed »), secret défini dans le dashboard
 - [ ] **SIRET** → compléter `src/pages/mentions-legales.astro` après immatriculation
 - [ ] **Enregistrements DNS** chez Cloudflare : CNAME → worker `landingpage-emenella` (apex + www), MX O2Switch, TXT SPF/DKIM/DMARC ; custom domain `emenella.fr` sur le worker
 - [ ] **CI** : secret `CLOUDFLARE_API_TOKEN` dans le dépôt GitHub
-- [ ] **CI (staging/PR)** : variable `CLOUDFLARE_ACCOUNT_ID` + secret `CLOUDFLARE_EMAIL_TOKEN`
-      dans le dépôt GitHub (Settings → Variables / Secrets)
+- [ ] **CI (staging/PR)** : secret `TURNSTILE_SECRET_KEY` dans le dépôt GitHub (Settings → Secrets)
 - [ ] Lighthouse ≥ 90 (Perf / A11y / Best / SEO) mobile + desktop sur le domaine final
 
 ## Déploiement
