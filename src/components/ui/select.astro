@@ -1,5 +1,6 @@
 ---
 /** Select — liste déroulante avec état d'erreur. */
+type OptionValue = string | { value: string; label: string };
 const {
   id,
   name,
@@ -17,7 +18,7 @@ const {
   required?: boolean;
   disabled?: boolean;
   error?: boolean;
-  options: string[];
+  options: OptionValue[];
   placeholder?: string;
   classList?: string[];
 };
@@ -27,6 +28,9 @@ const base =
 const border = error
   ? 'border-error focus:outline-error'
   : 'border-slate-300 focus:outline-primary dark:border-slate-700';
+
+const getLabel = (option: OptionValue) => (typeof option === 'string' ? option : option.label);
+const getValue = (option: OptionValue) => (typeof option === 'string' ? option : option.value);
 ---
 
 <div class="relative">
@@ -42,7 +46,7 @@ const border = error
   >
     {placeholder ? <option value="">{placeholder}</option> : null}
     {options.map((option) => (
-      <option value={option}>{option}</option>
+      <option value={getValue(option)}>{getLabel(option)}</option>
     ))}
   </select>
   <!-- chevron -->

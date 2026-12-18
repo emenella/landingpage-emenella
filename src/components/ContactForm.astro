@@ -18,14 +18,14 @@ import type { ContactBlock } from '@emenella/site-kit';
  */
 const { data } = Astro.props as { data: ContactBlock };
 const sectionId = data.id ?? 'devis';
-const NEEDS = [
-  'sauvetage',
-  'mise-en-ligne',
-  'ci-cd-sauvegardes',
-  'maintenance',
-  'landing-page',
-  'wordpress',
-  'autre',
+const NEEDS_OPTIONS = [
+  { value: 'sauvetage', label: 'Sauvetage de projet' },
+  { value: 'mise-en-ligne', label: 'Mise en ligne' },
+  { value: 'ci-cd-sauvegardes', label: 'CI/CD + sauvegardes' },
+  { value: 'maintenance', label: 'Maintenance mensuelle' },
+  { value: 'landing-page', label: 'Création landing page' },
+  { value: 'wordpress', label: 'Création WordPress' },
+  { value: 'autre', label: 'Autre' },
 ];
 
 const fieldError = 'mt-1.5 text-sm font-medium text-error';
@@ -125,7 +125,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             name="besoin"
             required
             placeholder="Sélectionnez le besoin le plus proche…"
-            options={NEEDS}
+            options={NEEDS_OPTIONS}
             classList={['mt-1.5'].join(' ')}
           />
           <p id="besoin-error" class={fieldError} hidden></p>
@@ -223,15 +223,24 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     const buttonLabel = button?.querySelector('[data-label]');
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    const NEEDS = new Set([
-      'Création landing page',
-      'Création site WordPress',
-      'Reprise de projet',
-      'Mise en ligne',
-      'Maintenance',
-      'CI/CD + sauvegardes',
-      'Autre',
+    const NEEDS_VALUES = new Set([
+      'sauvetage',
+      'mise-en-ligne',
+      'ci-cd-sauvegardes',
+      'maintenance',
+      'landing-page',
+      'wordpress',
+      'autre',
     ]);
+    const NEEDS_LABELS: Record<string, string> = {
+      'sauvetage': '🚑 Sauvetage de projet',
+      'mise-en-ligne': 'Mise en ligne',
+      'ci-cd-sauvegardes': 'CI/CD + sauvegardes',
+      'maintenance': 'Maintenance mensuelle',
+      'landing-page': 'Création landing page',
+      'wordpress': 'Création site WordPress',
+      'autre': 'Autre',
+    };
 
     const select = form.querySelector('select[name="besoin"]') as HTMLSelectElement | null;
     const prefillHint = document.getElementById('besoin-prefill');
@@ -277,22 +286,35 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       const queryIndex = hash.indexOf('?');
       if (queryIndex === -1) return;
       const need = new URLSearchParams(hash.slice(queryIndex + 1)).get('besoin');
-      if (!need || !NEEDS.has(need)) return;
+      if (!need || !NEEDS_VALUES.has(need)) return;
+
+      console.log('[ContactForm] applyNeedPrefill — need:', need);
 
       if (select) {
         select.value = need;
-        // Déclenche l'event change pour mettre à jour les champs conditionnels
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+        console.log('[ContactForm] select.value set to:', select.value);
       }
       if (prefillHint) {
-        prefillHint.textContent = `Pré-réglé sur « ${need} » — changez librement si besoin.`;
+        const label = NEEDS_LABELS[need] ?? need;
+        prefillHint.textContent = `Pré-réglé sur « ${label} » — changez librement si besoin.`;
         prefillHint.hidden = false;
       }
+      
+      // Mettre à jour les champs conditionnels après le prefill
+      syncProjectFields();
+      
       // Scroll explicite avec délai pour s'assurer que le DOM est prêt
       setTimeout(() => {
-        document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 50);
-      if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
+        const el = document.getElementById('devis');
+        if (el) {
+          console.log('[ContactForm] scrolling to #devis');
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          console.error('[ContactForm] #devis not found!');
+        }
+      }, 150);
+      
+      //if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
     };
 
     window.addEventListener('hashchange', () => {
@@ -300,7 +322,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     });
 
     // Appel initial au chargement (avec délai pour s'assurer que le DOM est prêt)
-    setTimeout(applyNeedPrefill, 50);
+    setTimeout(applyNeedPrefill, 150);
     syncProjectFields();
 
     const setFieldError = (id: string, message: string | null) => {
@@ -325,7 +347,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
           return 'lien';
         }
       }
-      if (!NEEDS.has(data.besoin)) return 'besoin';
+      if (!NEEDS_VALUES.has(data.besoin)) return 'besoin';
       if (data.rgpd !== 'true') return 'rgpd';
       return null;
     };
