@@ -1,24 +1,21 @@
 # Cookbook des blocs
 
-> Généré automatiquement (`pnpm schema`) depuis le schéma partagé
-> `packages/site-kit` — **ne pas éditer à la main** : régénérer plutôt.
+> Généré automatiquement (`pnpm schema`) — **ne pas éditer** : régénérer.
 
-Un fichier de page (`src/content/pages/{lang}/{slug}.json`) est un objet JSON :
+Un fichier de page est un objet JSON :
 
 ```json
 {
-  "title": "Titre complet de la page (≤ 75 caractères)",
+  "title": "Titre (≤ 75 caractères)",
   "description": "Meta description (≤ 170 caractères)",
-  "jsonLd": [ /* optionnel : blocs JSON-LD bruts (schema.org) */ ],
-  "blocks": [ /* liste ordonnée de blocs — un par section de la page */ ]
+  "jsonLd": [ /* optionnel : blocs schema.org */ ],
+  "blocks": [ /* liste ordonnée de blocs */ ]
 }
 ```
 
-Chaque bloc a un `type` (ci-dessous) et des champs propres à ce type.
-Les champs marqués « Markdown » acceptent le Markdown léger
-(**gras**, [lien](url), `code`, listes) ; le texte simple est accepté.
+Chaque bloc a un `type` et des champs propres. Le Markdown léger est accepté.
 
-## `hero` — Bannière d’accueil : titre H1 sur deux lignes (la seconde est mise en accent), sous-titre, deux CTA (primaire + secondaire) et une phrase de réassurance. Un visuel décoratif est ajouté par le composant du site.
+## `hero` — Bannière d'accueil : H1 deux lignes, sous-titre, 2 CTA, phrase de réassurance.
 
 ```json
 {
@@ -48,53 +45,53 @@ Les champs marqués « Markdown » acceptent le Markdown léger
 }
 ```
 
-## `text` — Bloc texte libre en Markdown, avec un titre de section (H2) optionnel.
+## `text` — Bloc texte libre Markdown avec titre optionnel.
 
 ```json
 {
   "type": "text",
   "heading": "À propos",
-  "body": "Développeur freelance diplômé de l’**École 42**, spécialisé en mise en ligne et DevOps."
+  "body": "Développeur freelance diplômé de l'**École 42**."
 }
 ```
 
-## `section` — Section de contenu : un titre (H2) requis suivi d’un texte libre en Markdown. Plus simple que « text » quand le titre est obligatoire.
+## `section` — Section : titre requis + texte Markdown.
 
 ```json
 {
   "type": "section",
   "id": "proposition",
   "heading": "Ce que je propose",
-  "text": "**Création de sites web** pour TPE, entrepreneurs et freelances.\n\n✓ Tarifs fixes, pas de surprises\n✓ Devis sous 48 h"
+  "text": "**Création de sites web**.\n\n✓ Tarifs fixes"
 }
 ```
 
-## `problem` — « Questions murales » : une grille de cartes icône + question, encadrée par une introduction et une conclusion. Sert à nommer la douleur du lecteur.
+## `problem` — Grille de cartes icône + question, introduction et conclusion.
 
 ```json
 {
   "type": "problem",
-  "heading": "Votre prototype fonctionne chez vous. Le reste, c’est un mur.",
-  "intro": "Mais le jour où vous voulez le mettre en ligne, un problème après l’autre apparaît :",
+  "heading": "Votre prototype fonctionne chez vous. Le reste, c'est un mur.",
+  "intro": "Un problème après l'autre apparaît :",
   "questions": [
     {
-      "text": "« Comment je le fais accessible à mes utilisateurs ? »",
+      "text": "« Comment je le fais accessible ? »",
       "icon": "wall"
     },
     {
-      "text": "« Qui s’occupe de la sécurité ? »",
+      "text": "« Qui s'occupe de la sécurité ? »",
       "icon": "shield-check"
     },
     {
-      "text": "« Et si ça tombe en panne à 23 h, qui est appelé ? »",
+      "text": "« Et si ça tombe en panne à 23 h ? »",
       "icon": "server"
     }
   ],
-  "outro": "C’est là que les projets restent bloqués."
+  "outro": "C'est là que les projets restent bloqués."
 }
 ```
 
-## `steps` — Étapes numérotées, deux mises en page : « timeline » (processus, nœuds reliés) ou « cards » (cartes numérotées en grille, ex. solution). Chaque étape peut porter une phrase d’appui (`note`).
+## `steps` — Étapes numérotées : timeline (processus) ou cards (grille).
 
 ```json
 {
@@ -105,90 +102,89 @@ Les champs marqués « Markdown » acceptent le Markdown léger
   "items": [
     {
       "title": "Vous me décrivez votre besoin",
-      "text": "Formulaire (2 min) ou message Discord."
+      "text": "Formulaire (2 min) ou Discord."
     },
     {
       "title": "Je vous réponds sous 48 h",
-      "text": "Avec un devis clair et un calendrier. Sans engagement."
+      "text": "Devis clair et calendrier."
     },
     {
       "title": "Je réalise le travail",
-      "text": "Vous suivez tout par écrit (mail, Discord ou Slack)."
+      "text": "Suivi par écrit."
     },
     {
       "title": "Vous récupérez votre projet",
-      "text": "Le code est 100 % à vous."
+      "text": "Code 100 % à vous."
     }
   ]
 }
 ```
 
-## `offers` — Tableau des offres et prix « à partir de » (cartes empilées sur mobile). La ligne `featured` est mise en avant. Le champ `need` pré-remplit le formulaire de devis via le lien « Demander un devis » — c’est une valeur exacte du formulaire, vérifiée au build.
+## `offers` — Tableau des offres et prix (cartes sur mobile). Ligne `featured` mise en avant.
 
 ```json
 {
   "type": "offers",
   "id": "offres",
-  "heading": "Des prix clairs, des formules simples.",
-  "lead": "« À partir de » est le vrai plancher. Le devis est clair avant de commencer — rien à négocier.",
+  "heading": "Des prix clairs.",
+  "lead": "« À partir de » est le plancher. Devis clair avant de commencer.",
   "rows": [
     {
-      "name": "🚑 Sauvetage de projet",
-      "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
+      "name": "🚑 Sauvetage",
+      "detail": "Audit + correctifs + déploiement",
       "price": "100 €",
-      "need": "Sauvetage",
+      "need": "sauvetage",
       "featured": true
     },
     {
       "name": "Mise en ligne",
-      "detail": "Déploiement, domaine, HTTPS, configuration de base",
+      "detail": "Déploiement, domaine, HTTPS",
       "price": "150 €",
-      "need": "Mise en ligne"
+      "need": "mise-en-ligne"
     }
   ],
   "footnote": "Devis définitif selon périmètre — réponse sous 48 h.",
-  "note": "CI/CD : chaque fois que le code est modifié, le projet se met à jour en ligne automatiquement."
+  "note": "CI/CD : déploiement automatique à chaque modification."
 }
 ```
 
-## `proof` — Réalisations (anonymisées) avec badges, photo optionnelle, et grille de garanties icône + phrase. Rôle : rassurer avec des engagements concrets.
+## `proof` — Réalisations anonymisées + garanties icône + phrase.
 
 ```json
 {
   "type": "proof",
   "id": "preuves",
-  "heading": "Ce que je m’engage à faire",
+  "heading": "Ce que je m'engage à faire",
   "work": {
     "title": "Réalisations",
-    "text": "2 sites WordPress livrés : mise en ligne, sécurité et 1 h de formation.",
+    "text": "2 sites WordPress livrés.",
     "badges": [
-      "Site WordPress livré",
       "Site WordPress livré"
     ]
   },
   "guarantees": [
     {
       "title": "Réponse sous 48 h",
-      "text": "Toute demande de devis reçoit une réponse écrite sous 48 h ouvrées.",
+      "text": "Réponse écrite sous 48 h ouvrées.",
       "icon": "clock"
     },
     {
-      "title": "Le code est 100 % à vous",
-      "text": "Aucun verrouillage, aucune dépendance.",
+      "title": "Code 100 % à vous",
+      "text": "Aucun verrouillage.",
       "icon": "shield"
     }
   ],
   "photo": {
     "src": "/images/erwan.webp",
-    "alt": "Portrait d’Erwan Menella, développeur freelance",
+    "alt": "Portrait d'Erwan",
     "width": 900,
     "height": 1352,
-    "caption": "Erwan Menella — développeur freelance, diplômé de l’École 42."
+    "caption": "Erwan Menella."
   }
 }
 ```
 
-## `faq` — Questions fréquentes en accordéon (un item ouvert à la fois, accessible clavier). Le site génère automatiquement le JSON-LD « FAQPage » depuis ce bloc.
+## `faq` — Questions fréquentes en accordéon. JSON-LD FAQPage auto-généré.
 
 ```json
 {
@@ -198,23 +194,23 @@ Les champs marqués « Markdown » acceptent le Markdown léger
   "items": [
     {
       "question": "À qui appartient le code ?",
-      "answer": "À vous, **100 %**. Vous partez avec le code, les accès et la documentation."
+      "answer": "À vous, **100 %**."
     },
     {
-      "question": "Travaillez-vous vraiment sans téléphone ?",
-      "answer": "Oui, 100 %. Tout se passe par écrit (mail, Discord ou Slack)."
+      "question": "Travaillez-vous sans téléphone ?",
+      "answer": "Oui, 100 % par écrit."
     }
   ]
 }
 ```
 
-## `cta` — Appel à l’action final : titre, texte incitatif et 1–2 CTA (action principale + alternative).
+## `cta` — Appel à l'action final : titre, texte, 1–2 CTA.
 
 ```json
 {
   "type": "cta",
-  "heading": "Votre projet mérite d’être en ligne.",
-  "body": "Décrivez-moi votre besoin en 2 minutes. Je vous réponds sous 48 h avec un devis clair.",
+  "heading": "Votre projet mérite d'être en ligne.",
+  "body": "Décrivez-moi votre besoin en 2 minutes.",
   "ctas": [
     {
       "label": "Demander mon devis",
@@ -226,22 +222,20 @@ Les champs marqués « Markdown » acceptent le Markdown léger
       "label": "Ou discuter sur Discord",
       "href": "https://discord.gg/emenella",
       "variant": "ghost-dark",
-      "external": true,
-      "track": "cta_discord",
-      "trackSource": "final"
+      "external": true
     }
   ]
 }
 ```
 
-## `contact` — Formulaire de contact : seul le titre et le sous-titre sont pilotés par les données, la structure et la logique du formulaire (validation, anti-spam, envoi) sont codées dans le site.
+## `contact` — Formulaire : titre + sous-titre pilotés par les données.
 
 ```json
 {
   "type": "contact",
   "id": "devis",
   "heading": "Demander un devis",
-  "lead": "Réponse écrite sous 48 h. Sans engagement."
+  "lead": "Réponse sous 48 h."
 }
 ```
 

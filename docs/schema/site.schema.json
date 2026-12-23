@@ -7,13 +7,11 @@
       "properties": {
         "name": {
           "type": "string",
-          "minLength": 1,
-          "description": "Nom de la marque (logo, <title>, copyright)."
+          "minLength": 1
         },
         "owner": {
           "type": "string",
-          "minLength": 1,
-          "description": "Nom du porteur (footer, pages légales)."
+          "minLength": 1
         }
       },
       "required": [
@@ -27,19 +25,16 @@
       "properties": {
         "site": {
           "type": "string",
-          "format": "uri",
-          "description": "URL absolue du site, ex. 'https://emenella.fr'."
+          "format": "uri"
         },
         "ogImage": {
           "type": "string",
           "format": "starts_with",
-          "pattern": "^\\/.*",
-          "description": "Chemin de l’image sociale dans public/, ex. /og-image.png."
+          "pattern": "^\\/.*"
         },
         "plausibleDomain": {
           "type": "string",
-          "minLength": 1,
-          "description": "Domaine analytics Plausible (sans schéma), ex. emenella.fr."
+          "minLength": 1
         }
       },
       "required": [
@@ -55,16 +50,13 @@
         "email": {
           "type": "string",
           "format": "email",
-          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-          "description": "Adresse e-mail de contact."
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
         },
         "discordUrl": {
-          "description": "Invite du serveur Discord (CTA de contact).",
           "type": "string",
           "format": "uri"
         },
         "discordHandle": {
-          "description": "Handle Discord (affichage).",
           "type": "string"
         }
       },
@@ -82,13 +74,11 @@
         "properties": {
           "href": {
             "type": "string",
-            "minLength": 1,
-            "description": "Ancre (#offres) ou lien de page."
+            "minLength": 1
           },
           "label": {
             "type": "string",
-            "minLength": 1,
-            "description": "Libellé du lien."
+            "minLength": 1
           }
         },
         "required": [
@@ -96,25 +86,21 @@
           "label"
         ],
         "additionalProperties": false
-      },
-      "description": "Navigation du header (liens ancres ou pages)."
+      }
     },
     "headerCta": {
       "type": "object",
       "properties": {
         "label": {
           "type": "string",
-          "minLength": 1,
-          "description": "Texte du bouton."
+          "minLength": 1
         },
         "href": {
           "type": "string",
-          "minLength": 1,
-          "description": "Lien : URL absolue, ancre interne (#devis) ou mailto:…"
+          "minLength": 1
         },
         "variant": {
           "default": "primary",
-          "description": "Variante visuelle (primary = accent CTA).",
           "type": "string",
           "enum": [
             "primary",
@@ -126,15 +112,12 @@
         },
         "external": {
           "default": false,
-          "description": "true = ouvre dans un nouvel onglet (target=\"_blank\" + rel=\"noopener\").",
           "type": "boolean"
         },
         "track": {
-          "description": "Nom d’événement analytics, ex. « cta_devis ».",
           "type": "string"
         },
         "trackSource": {
-          "description": "Contexte de l’événement, ex. « hero », « header », « final ».",
           "type": "string"
         }
       },
@@ -144,16 +127,14 @@
         "variant",
         "external"
       ],
-      "additionalProperties": false,
-      "description": "Bouton d’action du header, ex. « Demander un devis »."
+      "additionalProperties": false
     },
     "footer": {
       "type": "object",
       "properties": {
         "tagline": {
           "type": "string",
-          "minLength": 1,
-          "description": "Ligne de positionnement du footer (après le nom du porteur)."
+          "minLength": 1
         },
         "links": {
           "minItems": 0,
@@ -164,13 +145,11 @@
             "properties": {
               "href": {
                 "type": "string",
-                "minLength": 1,
-                "description": "Ancre ou lien de page."
+                "minLength": 1
               },
               "label": {
                 "type": "string",
-                "minLength": 1,
-                "description": "Libellé du lien."
+                "minLength": 1
               }
             },
             "required": [
@@ -178,8 +157,7 @@
               "label"
             ],
             "additionalProperties": false
-          },
-          "description": "Liens du footer (ancres, pages légales…)."
+          }
         }
       },
       "required": [
