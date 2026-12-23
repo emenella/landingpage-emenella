@@ -102,6 +102,19 @@ const menuLinkCls = 'block rounded-md px-3 py-3 title-2 text-slate-900 focus-vis
 </div>
 
 <style>
+  /* Scroll-spy : la section courante est indiquée dans la nav desktop.
+     Même couleur que le hover (pas de nouvelle couleur) ; portée par le JS
+     (classList + aria-current), définie ici car la classe n'apparaît dans
+     aucun élément du template. */
+  .nav-active {
+    color: var(--color-primary);
+  }
+  /* :global() — le scopage Astro collerait l'attribut data-astro-cid sur
+     .dark (porté par <html>, hors scope du composant) : la règle ne matcherait
+     jamais sans :global(). */
+  :global(.dark) .nav-active {
+    color: var(--color-primary-soft);
+  }
   /* Entrée des liens du menu mobile : translation 24 px + fondu, courbe de base. */
   @keyframes menu-link-in {
     from {
@@ -186,5 +199,47 @@ const menuLinkCls = 'block rounded-md px-3 py-3 title-2 text-slate-900 focus-vis
         setOpen(false);
       }
     });
+  }
+
+  // Scroll-spy (B9 « current page indicated ») : le site est one-page, la nav
+  // pointe vers des ancres — la section courante est donc indiquée dans la nav
+  // desktop. IntersectionObserver (B7 : jamais de listener scroll non throttlé).
+  // Une section est active quand elle couvre la bande centrale du viewport
+  // (rootMargin -40 % / -55 %) ; en haut de page (hero) ou entre sections,
+  // aucun lien n'est actif. Le menu mobile est éphémère (fermé après clic) :
+  // pas de scroll-spy dedans — sélecteur « header nav ul a » limité au desktop.
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('header nav ul a[href^="#"]'));
+  if (navLinks.length > 0 && 'IntersectionObserver' in window) {
+    const setActive = (target: HTMLElement | null) => {
+      for (const link of navLinks) {
+        const isActive = link.hash === `#${target?.id ?? ''}`;
+        link.classList.toggle('nav-active', isActive);
+        if (isActive) {
+          link.setAttribute('aria-current', 'true');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    let current: HTMLElement | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            current = entry.target as HTMLElement;
+          } else if (current === entry.target) {
+            current = null;
+          }
+        }
+        setActive(current);
+      },
+      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
+    );
+
+    for (const link of navLinks) {
+      const section = document.getElementById(link.hash.slice(1));
+      if (section) observer.observe(section);
+    }
   }
 </script>
