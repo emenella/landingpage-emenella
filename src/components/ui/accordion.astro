@@ -5,10 +5,10 @@ const { items, classList = [] } = Astro.props as {
   classList?: string[];
 };
 
-const triggerCls = 'flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-base font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:text-primary dark:text-slate-100 dark:hover:text-primary-soft';
+const triggerCls = 'flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left title-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-300 ease-base hover:text-primary dark:text-slate-100 dark:hover:text-primary-soft';
 ---
 
-<div data-accordion class={['divide-y divide-slate-200 dark:divide-slate-800', ...classList].join(' ')}>
+<div data-accordion class={['divide-y divide-slate-200 dark:divide-dark-line', ...classList].join(' ')}>
   {items.map((item) => (
     <div class="py-1">
       <h3>
@@ -24,7 +24,7 @@ const triggerCls = 'flex w-full cursor-pointer items-center justify-between gap-
           <svg
             aria-hidden="true"
             data-chevron
-            class="h-5 w-5 shrink-0 text-slate-500 motion-safe:transition-transform dark:text-slate-400"
+            class="h-5 w-5 shrink-0 text-slate-500 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-base dark:text-slate-400"
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"
@@ -39,7 +39,7 @@ const triggerCls = 'flex w-full cursor-pointer items-center justify-between gap-
         data-panel
         role="region"
         aria-labelledby={`${item.id}-trigger`}
-        class="pb-5 pr-8 text-sm leading-relaxed text-slate-600 dark:text-slate-400"
+        class="pb-4 pr-8 body-6 text-slate-600 dark:text-slate-400"
         hidden
       >
         <p set:html={item.answer} />
