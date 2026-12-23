@@ -8,8 +8,8 @@ import siteJson from '@/content/site/fr.json';
 const site = SiteConfigSchema.parse(siteJson);
 
 const section = 'mt-10';
-const h2 = 'font-display text-xl font-semibold text-slate-900 dark:text-white';
-const p = 'mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400';
+const h2 = 'title-1 text-slate-900 dark:text-white';
+const p = 'mt-3 body-6 text-slate-600 dark:text-slate-400';
 const year = new Date().getFullYear();
 ---
 
@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
 >
   <Header site={site} />
   <main id="contenu" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-20">
-    <h1 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+    <h1 class="heading-2 text-slate-900 dark:text-white">
       Politique de confidentialité
     </h1>
     <p class={p}>
@@ -65,9 +65,15 @@ const year = new Date().getFullYear();
       <p class={p}>
         Vos données ne sont jamais partagées, vendues ni cédées à des tiers. Elles transitent
         uniquement par : le service d'envoi d'emails (<strong>Cloudflare&nbsp;Email&nbsp;Service</strong>, qui livre vos
-        messages à la boîte <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">contact@emenella.fr</code>)
+        messages à la boîte <code class="rounded bg-slate-100 px-1 dark:bg-dark-raised">contact@emenella.fr</code>)
         et l'hébergeur du site (<strong>Cloudflare</strong>), qui a accès aux journaux
         techniques nécessaires au fonctionnement (adresses IP, horodatages).
+      </p>
+      <p class={p}>
+        Le formulaire de devis est en outre protégé par <strong>Cloudflare Turnstile</strong>,
+        un contrôle anti-spam fourni par le même hébergeur que le site : il ne pose
+        <strong>aucun cookie</strong> et ne reçoit aucune donnée personnelle, seulement les
+        signaux techniques nécessaires pour distinguer un humain d'un robot.
       </p>
     </section>
 
@@ -109,7 +115,7 @@ const year = new Date().getFullYear();
       </p>
     </section>
 
-    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mise à jour en {year}</p>
+    <p class="mt-12 caption-5 text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mise à jour en {year}</p>
   </main>
   <Footer site={site} />
 </BaseLayout>

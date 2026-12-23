@@ -44,7 +44,7 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleD
     <link rel="icon" href="/favicon.ico" />
 
     <!-- Couleurs de thème -->
-    <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a111f" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 
     <script is:inline>
@@ -53,15 +53,18 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleD
         try { stored = localStorage.getItem('emenella-theme'); } catch (e) {}
         var dark = stored === 'light' ? false : stored === 'dark' ? true : window.matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.classList.toggle('dark', dark);
+        // Marque le document « JS actif » : les scroll reveals (B7) ne masquent
+        // le contenu que si le script d'observation sera bien exécuté.
+        document.documentElement.classList.add('js');
       })();
     </script>
 
-    <!-- Polices — font-display: swap (AGENTS.md §6 H11) -->
+    <!-- Polices — font-display: swap (AGENTS.md §6 ; Manrope par choix B1 de la skill landing-page-design) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
     />
 
     {jsonLdList.map((item) => (
@@ -71,7 +74,7 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleD
     <script defer src="https://plausible.io/js/script.js" data-domain={plausibleDomain} />
   </head>
   <body
-    class="bg-white font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+    class="bg-white font-sans text-slate-900 dark:bg-dark-bg dark:text-slate-100"
   >
     <a
       href="#contenu"
@@ -92,6 +95,28 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleD
         if (!eventName) return;
         plausible()?.(eventName, target.dataset.trackSource ? { props: { source: target.dataset.trackSource } } : undefined);
       });
+
+      // Scroll reveals (B7) : chaque section de <main> apparaît une seule fois
+      // en entrant dans le viewport (montée 32 px + fondu, courbe de base).
+      // Sans IntersectionObserver (ou en reduced-motion), on révèle tout
+      // immédiatement pour ne jamais laisser de contenu masqué.
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target); // une seule fois, pas de rejouage
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
+        );
+        sections.forEach((section) => observer.observe(section));
+      } else {
+        sections.forEach((section) => section.classList.add('is-visible'));
+      }
     </script>
   </body>
 </html>

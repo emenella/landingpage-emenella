@@ -4,23 +4,35 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Typographie — Space Grotesk (titres) + Inter (texte), font-display: swap côté HTML */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Typographie — Space Grotesk (titres) + Manrope (texte), font-display: swap côté HTML.
+     Manrope par choix de la skill landing-page-design B1 (Inter interdit). */
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  /* Palette — cf. AGENTS.md §6 */
+  /* Palette marque — cf. AGENTS.md §6 */
   --color-primary: #2954d7;      /* liens, sections, accents */
   --color-primary-hover: #1f43b3;
   --color-primary-soft: #e8eefe;
   --color-cta: #eade46;          /* boutons d'action */
   --color-cta-hover: #dcd02f;
   --color-error: #d01313;       /* erreurs & validation de formulaire uniquement */
+
+  /* Fonds sombres — bleus « nuit marine » (décision Erwan, 2026-12-23 :
+     remplace la palette grise neutre de la skill landing-page-design B4).
+     Même gradation de luminosité que l'ancienne palette grise. */
+  --color-dark-bg: #0a111f;      /* base (page, sections) */
+  --color-dark-surface: #101a2d; /* sections atténuées */
+  --color-dark-raised: #182338;  /* cartes, éléments surélevés */
+  --color-dark-line: #263650;    /* bordures sombres */
+
+  /* Courbe de base du motion (B7) — jamais de courbe navigateur par défaut */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
-  /* les ancres ne doivent pas se cacher sous le header sticky */
-  scroll-padding-top: 5.5rem;
+  /* les ancres ne doivent pas se cacher sous le header sticky (64 px + 16 px) */
+  scroll-padding-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,4 +51,92 @@ html.dark {
 
 body {
   @apply antialiased;
+}
+
+/* ---------------------------------------------------------------------------
+   Styles de texte nommés — landing-page-design B1.
+   Chaque élément de texte utilise UN de ces styles (jamais de taille + poids
+   « à l'aveugle »). Les tailles sont les étapes de l'échelle Tailwind avec
+   leur hauteur de ligne appariée (text-6xl → 60/60, text-base → 16/24…).
+   Titres : Space Grotesk · texte/corps : Manrope.
+--------------------------------------------------------------------------- */
+
+/* Heading — titres de page et de section (Heading 1 = hero) */
+.heading-1 { @apply font-display text-6xl font-semibold text-balance; }
+.heading-2 { @apply font-display text-5xl font-semibold text-balance; }
+.heading-3 { @apply font-display text-4xl font-semibold text-balance; }
+.heading-4 { @apply font-display text-3xl font-semibold text-balance; }
+.heading-5 { @apply font-display text-2xl font-semibold text-balance; }
+.heading-6 { @apply font-display text-xl font-semibold text-balance; }
+
+/* Title — titres de cartes, titres d'items, labels de blocs, items de nav */
+.title-1 { @apply font-display text-xl font-medium text-balance; }
+.title-2 { @apply font-display text-lg font-medium text-balance; }
+.title-3 { @apply font-display text-base font-medium text-balance; }
+.title-4 { @apply font-sans text-sm font-medium; }
+.title-5 { @apply font-sans text-xs font-medium; }
+
+/* Body — texte courant (1 = plus fort … dernier = régulier) */
+.body-1 { @apply font-sans text-base font-semibold text-pretty; }
+.body-2 { @apply font-sans text-base font-medium text-pretty; }
+.body-3 { @apply font-sans text-base font-normal text-pretty; }
+.body-4 { @apply font-sans text-sm font-semibold text-pretty; }
+.body-5 { @apply font-sans text-sm font-medium text-pretty; }
+.body-6 { @apply font-sans text-sm font-normal text-pretty; }
+
+/* Button — texte des boutons uniquement (les paddings vivent dans Button.astro :
+   8 px vertical / 12 px horizontal, règle B2) */
+.button-lg { @apply text-lg font-semibold; }
+.button-md { @apply text-base font-semibold; }
+.button-sm { @apply text-sm font-semibold; }
+.button-xsm { @apply text-xs font-semibold; }
+
+/* Caption — métadonnées, aide, badges, petits détails */
+.caption-1 { @apply font-sans text-sm font-medium; }
+.caption-2 { @apply font-sans text-sm font-normal; }
+.caption-3 { @apply font-sans text-xs font-semibold; }
+.caption-4 { @apply font-sans text-xs font-medium; }
+.caption-5 { @apply font-sans text-xs font-normal; }
+
+/* ---------------------------------------------------------------------------
+   Motion — landing-page-design B7
+--------------------------------------------------------------------------- */
+
+/* Scroll reveals : chaque section monte de 32 px et apparaît, une seule fois,
+   600-800 ms sur la courbe de base. L'état initial n'est appliqué que si le
+   script a marqué <html class="js"> (sinon le contenu reste visible sans JS).
+   prefers-reduced-motion : fondu seul, sans translation. */
+html.js main > section {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 700ms var(--ease-base),
+    transform 700ms var(--ease-base);
+}
+html.js main > section.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js main > section {
+    transform: none;
+    transition: opacity 300ms linear;
+  }
+}
+
+/* Tagline reveal (B11) : chaque mot passe d'une opacité réduite (30 %) à
+   l'opacité pleine, un par un, au fil du scroll. reduced-motion : texte plein
+   immédiatement. */
+.tagline-word {
+  opacity: 0.3;
+  transition: opacity 600ms var(--ease-base);
+}
+.tagline-word.is-lit {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tagline-word {
+    opacity: 1;
+    transition: none;
+  }
 }

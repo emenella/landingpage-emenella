@@ -1,0 +1,62 @@
+---
+import type { TaglineBlock } from '@emenella/site-kit';
+
+const { data } = Astro.props as { data: TaglineBlock };
+const { lines, id } = data;
+
+/**
+ * Tagline reveal — skill landing-page-design B11.
+ * Grand tagline typographique (2–3 lignes), séparé du hero. Chaque mot passe
+ * d'une opacité réduite (30 %) à l'opacité pleine, un par un, au fil du scroll
+ * (IntersectionObserver par mot, courbe de base 600 ms).
+ * prefers-reduced-motion : texte plein immédiatement (géré en CSS).
+ * Typo : Heading 3 (36 px) sur mobile → Heading 1 (60 px) en desktop,
+ * borné à 680 px comme le hero (B5).
+ */
+---
+
+<section
+  id={id}
+  data-tagline
+  class="bg-white py-20 dark:bg-dark-bg md:py-24"
+>
+  <div class="mx-auto max-w-[680px] px-4 sm:px-6">
+    <p class="font-display text-4xl font-semibold text-balance leading-10 text-slate-900 sm:text-6xl sm:leading-none dark:text-white">
+      {lines.map((line) => (
+        <span class="block">
+          {line.split(' ').map((word, wordIndex) => (
+            <>
+              {wordIndex > 0 && ' '}
+              <span class="tagline-word">{word}</span>
+            </>
+          ))}
+        </span>
+      ))}
+    </p>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector('[data-tagline]') as HTMLElement | null;
+  if (root) {
+    const words = Array.from(root.querySelectorAll('.tagline-word')) as HTMLElement[];
+    if ('IntersectionObserver' in window) {
+      // Chaque mot s'allume quand il croise la ligne de déclenchement —
+      // jamais tout le bloc d'un seul coup (B11).
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-lit');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.5 },
+      );
+      words.forEach((word) => observer.observe(word));
+    } else {
+      words.forEach((word) => word.classList.add('is-lit'));
+    }
+  }
+</script>

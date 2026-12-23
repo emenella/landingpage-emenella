@@ -24,6 +24,12 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# skills locales des agents (régénérées via skills-lock.json, non committées)
+.agents/
+
+# artefacts de chemins Windows (ex. profils Lighthouse créés avec des backslash littéraux)
+C:\\Users\\*
+
 # Cloudflare / wrangler local state
 .wrangler/
 
