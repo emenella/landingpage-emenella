@@ -14,7 +14,7 @@ const { for: htmlFor, required, classList = [] } = Astro.props as {
   <slot />
   {required && (
     <span class="text-error" aria-hidden="true">
-      &nbsp;·&nbsp;obligatoire
+      &nbsp;*
     </span>
   )}
 </label>
