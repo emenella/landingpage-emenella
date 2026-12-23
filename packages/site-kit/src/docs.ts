@@ -63,6 +63,14 @@ export const BLOCK_DOCS: BlockDoc[] = [
     },
   },
   {
+    type: 'tagline',
+    summary: 'Grand tagline typographique (B11 de la skill landing-page-design) : 2–3 lignes, mots révélés un à un au scroll.',
+    example: {
+      type: 'tagline',
+      lines: ['Mise en ligne, sauvegardes, maintenance.', 'Vous gardez 100 % du code.'],
+    },
+  },
+  {
     type: 'offers',
     summary: 'Tableau des offres et prix (cartes sur mobile). Ligne `featured` mise en avant.',
     example: {
@@ -71,7 +79,7 @@ export const BLOCK_DOCS: BlockDoc[] = [
       heading: 'Des prix clairs.',
       lead: '« À partir de » est le plancher. Devis clair avant de commencer.',
       rows: [
-        { name: '🚑 Sauvetage', detail: 'Audit + correctifs + déploiement', price: '100 €', need: 'sauvetage', featured: true },
+        { name: 'Sauvetage', detail: 'Audit + correctifs + déploiement', price: '100 €', need: 'sauvetage', featured: true },
         { name: 'Mise en ligne', detail: 'Déploiement, domaine, HTTPS', price: '150 €', need: 'mise-en-ligne' },
       ],
       footnote: 'Devis définitif selon périmètre — réponse sous 48 h.',

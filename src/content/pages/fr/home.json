@@ -85,6 +85,13 @@
       "outro": "Vous gardez 100 % du code — aucune dépendance à moi."
     },
     {
+      "type": "tagline",
+      "lines": [
+        "Mise en ligne, sauvegardes, maintenance.",
+        "Vous gardez 100 % du code."
+      ]
+    },
+    {
       "type": "offers",
       "id": "offres",
       "heading": "Des prix clairs, des formules simples.",
