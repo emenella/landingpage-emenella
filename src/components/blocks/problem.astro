@@ -6,10 +6,6 @@ import Icon from './icon.astro';
 import { mdInline } from '@/lib/markdown';
 import type { ProblemBlock } from '@emenella/site-kit';
 
-/**
- * « Questions murales » (bloc « problem ») : nommer la douleur.
- * Grille de cartes icône + question, introduite et conclue par des phrases.
- */
 const { data } = Astro.props as { data: ProblemBlock };
 const { heading, intro, questions, outro, id } = data;
 ---

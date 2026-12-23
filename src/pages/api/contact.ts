@@ -1,14 +1,8 @@
 /**
- * Endpoint de contact — POST /api/contact (AGENTS.md §7.3).
- *
- * Fichier .ts obligatoire : en Astro 7, les routes API sont des fichiers
- * .ts/.js (l'extension .astro définit une page, pas un endpoint).
- *
- * - validation serveur + honeypot (src/lib/validation.ts)
- * - anti-spam : Cloudflare Turnstile + honeypot
- * - envoi via les bindings send_email du Cloudflare Email Service
- *   (NOTIFY_ME → contact@emenella.fr, EMAIL → confirmation client)
- * - réponse JSON : { ok: true, reference } | { ok: false, errors | message }
+ * Endpoint de contact — POST /api/contact.
+ * - validation serveur + honeypot
+ * - anti-spam : Cloudflare Turnstile
+ * - envoi via Cloudflare Email Service bindings
  */
 export const prerender = false;
 
@@ -18,30 +12,19 @@ import { validateContactPayload, type ContactErrors } from '@/lib/validation';
 import { sendContactEmails } from '@/lib/email';
 
 const json = (body: object, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8' },
-  });
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
-/**
- * Référence de demande (ex. « DEV-2026-482 ») : sans persistance (serverless),
- * l'unicité est au mieux — la référence voyage dans les deux emails (sujet + corps)
- * et sert d'identifiant de suivi pour le client.
- */
+/** Génère une référence unique (ex. DEV-2026-482). */
 const makeReference = (): string => {
   const value = new Uint32Array(1);
   crypto.getRandomValues(value);
-  const sequence = String(100 + (value[0] % 900));
-  return `DEV-${new Date().getFullYear()}-${sequence}`;
+  return `DEV-${new Date().getFullYear()}-${100 + (value[0] % 900)}`;
 };
 
-/**
- * Vérifie le token Turnstile auprès de l'API Cloudflare.
- */
 async function verifyTurnstile(token: string): Promise<{ success: boolean; error?: string }> {
   const secretKey = env.TURNSTILE_SECRET_KEY;
   if (!secretKey) {
-    console.warn('[contact] TURNSTILE_SECRET_KEY not set — skipping verification');
+    console.warn('[contact] TURNSTILE_SECRET_KEY not set');
     return { success: true };
   }
 
@@ -49,19 +32,14 @@ async function verifyTurnstile(token: string): Promise<{ success: boolean; error
     const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        secret: secretKey,
-        response: token,
-      }),
+      body: JSON.stringify({ secret: secretKey, response: token }),
     });
 
-    const result = (await response.json()) as { success: boolean; 'error-codes'?: string[] };
+    const result = await response.json() as { success: boolean; 'error-codes'?: string[] };
 
     if (!result.success) {
-      const errors = result['error-codes']?.join(', ') ?? 'unknown';
-      return { success: false, error: errors };
+      return { success: false, error: result['error-codes']?.join(', ') ?? 'unknown' };
     }
-
     return { success: true };
   } catch (error) {
     console.error('[contact] Turnstile verification failed', error);
@@ -74,33 +52,27 @@ export async function POST({ request }: APIContext) {
   try {
     payload = await request.json();
   } catch {
-    return json({ ok: false, message: 'Invalid request body (JSON expected).' }, 400);
+    return json({ ok: false, message: 'Invalid request body.' }, 400);
   }
 
   const { values, errors } = validateContactPayload(payload);
 
-  // Honeypot rempli → bot : on log, on « accepte » sans envoyer (AGENTS.md §7.3, H15)
   if (values.website.length > 0) {
-    console.warn(
-      '[contact] honeypot triggered — silent rejection',
-      { ip: request.headers.get('x-forwarded-for') ?? '' },
-    );
-    return json({ ok: true });
+    console.warn('[contact] honeypot triggered', { ip: request.headers.get('x-forwarded-for') });
+    return json({ ok: true }); // silent rejection
   }
 
-  // Vérification Turnstile (anti-spam)
-  // Le champ cf-turnstile-response est ajouté automatiquement par le widget Turnstile
-  // Fallback sur "turnstile" si le champ automatique n'est pas présent
   const turnstileToken = (payload as Record<string, unknown>)?.['cf-turnstile-response'] as string | undefined
     ?? (payload as Record<string, unknown>)?.turnstile as string | undefined;
+
   if (!turnstileToken || turnstileToken.trim() === '') {
-    return json({ ok: false, message: 'Spam detection failed. Please complete the security check and try again.' }, 400);
+    return json({ ok: false, message: 'Complete the security check.' }, 400);
   }
 
   const turnstileResult = await verifyTurnstile(turnstileToken);
   if (!turnstileResult.success) {
-    console.warn('[contact] Turnstile verification failed', turnstileResult.error);
-    return json({ ok: false, message: 'Spam detection failed. Please try again.' }, 403);
+    console.warn('[contact] Turnstile failed', turnstileResult.error);
+    return json({ ok: false, message: 'Security check failed.' }, 403);
   }
 
   if (Object.keys(errors).length > 0) {
@@ -110,19 +82,18 @@ export async function POST({ request }: APIContext) {
   const reference = makeReference();
 
   try {
-    // Passage explicite de env à la fonction (bindings send_email)
-    // Cast requis car Env n'a pas d'index signature mais contient bien NOTIFY_ME et EMAIL
-    await sendContactEmails(values, reference, env as unknown as Record<string, { send: (message: unknown) => Promise<unknown> }>);
+    await sendContactEmails(values, reference, env as unknown as { NOTIFY_ME: EmailBinding; EMAIL: EmailBinding });
   } catch (error) {
     console.error('[contact] email send failed', error);
-    return json(
-      { ok: false, message: 'Sending failed. Please try again in a moment, or write to contact@emenella.fr.' },
-      502,
-    );
+    return json({ ok: false, message: 'Sending failed. Try again or write to contact@emenella.fr.' }, 502);
   }
 
-  console.info(`[contact] quote request received: ${reference} — ${values.besoin} (${values.email})`);
+  console.info(`[contact] ${reference} — ${values.besoin} (${values.email})`);
   return json({ ok: true, reference });
+}
+
+interface EmailBinding {
+  send: (message: unknown) => Promise<void>;
 }
 
 export function GET() {

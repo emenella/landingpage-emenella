@@ -1,11 +1,6 @@
 ---
-/**
- * Bascule de thème sombre/clair (AGENTS.md §6 H12).
- * Persistée dans localStorage ; sans choix, le système (`prefers-color-scheme`)
- * est suivi en direct.
- */
-const btnCls =
-  'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+/** Bascule de thème sombre/clair (persistée dans localStorage). */
+const btnCls = 'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
 ---
 
 <button type="button" data-theme-toggle aria-label="Changer de thème (clair / sombre)" class={btnCls}>
@@ -47,32 +42,19 @@ const btnCls =
 
   if (btn) {
     const followSystem = () => {
-      const stored = (() => {
-        try {
-          return localStorage.getItem('emenella-theme');
-        } catch {
-          return null;
+      try {
+        if (!localStorage.getItem('emenella-theme')) {
+          root.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
         }
-      })();
-      if (!stored) {
-        root.classList.toggle(
-          'dark',
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-        );
-      }
+      } catch {}
     };
 
     btn.addEventListener('click', () => {
       const next = root.classList.contains('dark') ? 'light' : 'dark';
       root.classList.toggle('dark', next === 'dark');
-      try {
-        localStorage.setItem('emenella-theme', next);
-      } catch {}
+      try { localStorage.setItem('emenella-theme', next); } catch {}
     });
 
-    // tant qu'aucun choix n'est persisté, on suit le système en direct
-    window
-      .matchMedia('(prefers-color-scheme: dark)')
-      .addEventListener('change', followSystem);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', followSystem);
   }
 </script>

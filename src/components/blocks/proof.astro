@@ -4,10 +4,6 @@ import Icon from './icon.astro';
 import { mdInline } from '@/lib/markdown';
 import type { ProofBlock } from '@emenella/site-kit';
 
-/**
- * Réalisations + garanties (bloc « proof ») : réalisations anonymisées
- * (badges + photo optionnelle) et grille de garanties icône + phrase.
- */
 const { data } = Astro.props as { data: ProofBlock };
 const { heading, work, guarantees, photo, id } = data;
 ---

@@ -1,10 +1,7 @@
 ---
-/** Card — style shadcn, rendu natif Astro (zéro JS). */
+/** Card — conteneur avec bordure et ombre. */
 const { classList = [] } = Astro.props as { classList?: string[] };
-const cls = [
-  'rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900',
-  ...classList,
-];
+const cls = ['rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900', ...classList];
 ---
 
 <div class={cls.join(' ')}>

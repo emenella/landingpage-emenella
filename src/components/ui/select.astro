@@ -1,6 +1,8 @@
 ---
-/** Select — liste déroulante avec état d'erreur. */
+import { inputClasses } from '@/lib/ui';
+
 type OptionValue = string | { value: string; label: string };
+
 const {
   id,
   name,
@@ -23,14 +25,8 @@ const {
   classList?: string[];
 };
 
-const base =
-  'h-10 w-full appearance-none rounded-md border bg-white px-3 text-sm text-slate-900 focus:outline-2 focus:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950/60 dark:text-slate-100';
-const border = error
-  ? 'border-error focus:outline-error'
-  : 'border-slate-300 focus:outline-primary dark:border-slate-700';
-
-const getLabel = (option: OptionValue) => (typeof option === 'string' ? option : option.label);
-const getValue = (option: OptionValue) => (typeof option === 'string' ? option : option.value);
+const getLabel = (opt: OptionValue) => (typeof opt === 'string' ? opt : opt.label);
+const getValue = (opt: OptionValue) => (typeof opt === 'string' ? opt : opt.value);
 ---
 
 <div class="relative">
@@ -42,7 +38,7 @@ const getValue = (option: OptionValue) => (typeof option === 'string' ? option :
     disabled={disabled}
     aria-invalid={error ? true : undefined}
     aria-describedby={error ? `${id}-error` : undefined}
-    class={[base, border, 'pr-9', ...classList].join(' ')}
+    class={[inputClasses(error), 'pr-9', ...classList].join(' ')}
   >
     {placeholder ? <option value="">{placeholder}</option> : null}
     {options.map((option) => (

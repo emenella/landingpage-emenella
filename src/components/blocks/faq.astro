@@ -3,12 +3,6 @@ import Accordion from '../ui/accordion.astro';
 import { mdInline } from '@/lib/markdown';
 import type { FaqBlock } from '@emenella/site-kit';
 
-/**
- * FAQ (bloc « faq ») : accordéon, un seul item ouvert à la fois.
- * Les réponses sont du Markdown léger → rendu en HTML fragment (mdInline).
- * Le JSON-LD « FAQPage » est généré par la route à partir de ces données
- * (src/lib/jsonld.ts), pas ici.
- */
 const { data } = Astro.props as { data: FaqBlock };
 const { heading, intro, items, id } = data;
 

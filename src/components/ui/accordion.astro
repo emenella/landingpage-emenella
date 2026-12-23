@@ -1,18 +1,11 @@
 ---
-/**
- * Accordion — accessible (AGENTS.md §5.8) :
- * - boutons natifs (Entrée/Espace), focus visible, `aria-expanded`, régions liées ;
- * - un seul item ouvert à la fois (comportement « accordéon »).
- *
- * props : items = [{ id, question, answer }]
- */
+/** Accordion — accessible, un seul item ouvert à la fois. */
 const { items, classList = [] } = Astro.props as {
   items: { id: string; question: string; answer: string; html?: boolean }[];
   classList?: string[];
 };
 
-const triggerCls =
-  'flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-base font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:text-primary dark:text-slate-100 dark:hover:text-primary-soft';
+const triggerCls = 'flex w-full cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-base font-medium text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary hover:text-primary dark:text-slate-100 dark:hover:text-primary-soft';
 ---
 
 <div data-accordion class={['divide-y divide-slate-200 dark:divide-slate-800', ...classList].join(' ')}>

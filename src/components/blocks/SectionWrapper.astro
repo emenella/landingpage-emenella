@@ -1,0 +1,21 @@
+---
+/** SectionWrapper — structure commune aux blocs. */
+const props = Astro.props as {
+  id?: string;
+  variant?: 'default' | 'muted' | 'gradient';
+};
+
+const { id = props.id, variant = 'default' } = props;
+
+const variants = {
+  default: 'bg-white dark:bg-slate-950',
+  muted: 'bg-slate-50 dark:bg-slate-900/40',
+  gradient: 'bg-gradient-to-br from-primary to-[#16266b]',
+};
+---
+
+<section id={id} class={`py-20 md:py-24 ${variants[variant]}`}>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <slot />
+  </div>
+</section>

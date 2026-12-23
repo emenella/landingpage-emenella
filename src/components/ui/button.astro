@@ -1,10 +1,7 @@
 ---
 /**
- * Button — style shadcn, rendu natif Astro (zéro JS).
- *
- * - `href` présent  → rendu en <a>
- * - sinon           → rendu en <button>
- * - variant « primary » = CTA jaune (#eade46), « secondary » = bleu primaire
+ * Button — style shadcn, rendu natif Astro.
+ * `href` présent → <a>, sinon → <button>.
  */
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'ghost-dark';
 type Size = 'sm' | 'md' | 'lg';
@@ -35,28 +32,20 @@ const {
   target?: string;
   rel?: string;
   ariaLabel?: string;
-  /** Événement Plausible émis au clic (délégation BaseLayout) — ex. « cta_devis » */
   dataTrack?: string;
-  /** Contexte de l'événement — ex. « header », « hero », « final » */
   dataTrackSource?: string;
   classList?: string[];
   children?: any;
 } = Astro.props;
 
-const base =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60';
+const base = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-cta text-slate-950 hover:bg-cta-hover',
   secondary: 'bg-primary text-white hover:bg-primary-hover',
-  outline:
-    'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
-  ghost:
-    'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-slate-800/60',
-  // Bouton blanc « fantôme » pour sections à fond sombre (Hero, CTA final) :
-  // identique dans les deux thèmes, aucune classe `dark:`.
-  'ghost-dark':
-    'border border-white/25 text-white hover:border-white/40 hover:bg-white/10',
+  outline: 'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
+  ghost: 'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-slate-800/60',
+  'ghost-dark': 'border border-white/25 text-white hover:border-white/40 hover:bg-white/10',
 };
 
 const sizes: Record<Size, string> = {

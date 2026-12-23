@@ -1,38 +1,34 @@
 /**
- * Envoi des emails de demande de devis — AGENTS.md §7.3.
- *
- * Le site est serverless (Workers) : pas de SMTP brut. L'envoi passe par
- * les **bindings send_email du Cloudflare Email Service** :
- * - NOTIFY_ME : ne peut envoyer qu'à contact@emenella.fr (notification admin)
- * - EMAIL : ne peut envoyer qu'en tant que noreply@emenella.fr (confirmation client)
- *
- * Setup dashboard (cf. README « À faire avant mise en production ») :
- * - domaine `emenella.fr` « on-boarded » dans Email Sending (le dashboard crée
- *   les enregistrements DNS `cf-bounce.*` automatiquement) ;
- * - plan **Workers Paid** requis pour envoyer vers les adresses clients
- *   (le plan free ne permet que des destinations « vérifiées »).
+ * Envoi des emails via Cloudflare Email Service (bindings send_email).
  *
  * Bindings requis (wrangler.jsonc) :
- * - NOTIFY_ME : { name: "NOTIFY_ME", destination_address: "contact@emenella.fr" }
- * - EMAIL : { name: "EMAIL", allowed_sender_addresses: ["noreply@emenella.fr"] }
+ * - NOTIFY_ME → contact@emenella.fr (notification admin)
+ * - EMAIL → noreply@emenella.fr (confirmation client)
  */
 import type { ContactValues } from './validation';
 
 const ADMIN_TO = 'contact@emenella.fr';
 const EMAIL_FROM = 'noreply@emenella.fr';
 
+interface EmailBinding {
+  send: (message: {
+    to: string;
+    from: string;
+    subject: string;
+    replyTo?: string;
+    html: string;
+    text: string;
+  }) => Promise<void>;
+}
+
 /**
- * Envoie :
- * 1. la demande complète à contact@emenella.fr (Reply-To = email du client) ;
- * 2. la confirmation écrite au client (« réponse sous 48 h »).
- *
- * `reference` (ex. « DEV-2026-482 ») identifie la demande : sujet du mail interne
- * + corps du mail de confirmation (le client peut la citer dans ses réponses).
+ * Envoie la demande à l'admin + confirmation au client.
+ * `reference` identifie la demande (sujet + confirmation).
  */
 export async function sendContactEmails(
   v: ContactValues,
   reference: string,
-  env: Record<string, { send: (message: unknown) => Promise<unknown> }>
+  env: { NOTIFY_ME: EmailBinding; EMAIL: EmailBinding }
 ): Promise<void> {
   const subject = `[${reference}] Nouvelle demande de devis — ${v.besoin} — ${v.email}`;
 
@@ -65,38 +61,27 @@ export async function sendContactEmails(
     '<p style="font-size:12px;color:#64748b">Cet email est la confirmation de votre demande envoyée sur emenella.fr. Aucune action n\u2019est requise.</p>',
   ].join('\n');
 
-  // Envoi parallèle avec isolation des erreurs : on loggue chaque échec individuellement
   const results = await Promise.allSettled([
-    env.NOTIFY_ME.send({
-      to: ADMIN_TO,
-      from: EMAIL_FROM,
-      subject,
-      replyTo: v.email,
-      html: htmlRequest,
-      text: linesRequest.join('\n'),
-    }),
-    env.EMAIL.send({
-      to: v.email,
-      from: EMAIL_FROM,
-      subject: `Votre demande de devis ${reference} est bien envoyée — Emenella`,
-      html: htmlConfirm,
-      text: `Bonjour,\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`,
-    }),
+    env.NOTIFY_ME.send({ to: ADMIN_TO, from: EMAIL_FROM, subject, replyTo: v.email, html: htmlRequest, text: linesRequest.join('\n') }),
+    env.EMAIL.send({ to: v.email, from: EMAIL_FROM, subject: `Votre demande de devis ${reference} — Emenella`, html: htmlConfirm, text: confirmText(reference) }),
   ]);
 
-  // Si les deux échouent, on lance une erreur
-  if (results[0].status === 'rejected' && results[1].status === 'rejected') {
-    console.error('[email] both emails failed', { admin: results[0].reason, client: results[1].reason });
-    throw new Error('Failed to send confirmation emails. Please try again.');
-  }
+  const adminFailed = results[0].status === 'rejected';
+  const clientFailed = results[1].status === 'rejected';
 
-  // Si un seul échoue, on loggue pour débogage mais on ne bloque pas l'utilisateur
-  if (results[0].status === 'rejected') {
-    console.error('[email] admin email failed', results[0].reason);
+  if (adminFailed && clientFailed) {
+    console.error('[email] both emails failed', {
+      admin: (results[0] as PromiseRejectedResult).reason,
+      client: (results[1] as PromiseRejectedResult).reason,
+    });
+    throw new Error('Failed to send emails. Please try again.');
   }
-  if (results[1].status === 'rejected') {
-    console.error('[email] client confirmation email failed', results[1].reason);
-  }
+  if (adminFailed) console.error('[email] admin email failed', (results[0] as PromiseRejectedResult).reason);
+  if (clientFailed) console.error('[email] client email failed', (results[1] as PromiseRejectedResult).reason);
+}
+
+function confirmText(reference: string): string {
+  return `Bonjour,\n\nMerci pour votre demande de devis. Elle est bien envoyée sous la référence ${reference} — citez-la dans vos réponses.\nJe reviens vers vous sous 48 h par écrit, avec un devis clair et sans engagement.\n\n— Erwan Menella (Emenella)`;
 }
 
 function escapeHtml(value: string): string {

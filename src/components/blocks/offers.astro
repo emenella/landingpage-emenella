@@ -3,21 +3,11 @@ import Badge from '../ui/badge.astro';
 import { mdInline } from '@/lib/markdown';
 import type { OffersBlock } from '@emenella/site-kit';
 
-/**
- * Offres & tarifs (bloc « offers ») : tableau (desktop) / cartes empilées
- * (mobile). La ligne « featured » est mise en avant (badge « Point de départ »).
- *
- * `need` = valeur exacte du select du formulaire (src/lib/validation.ts NEEDS)
- * — vérifiée au build (pnpm check:data) ; le lien « Demander un devis »
- * pré-remplit le formulaire (deep-link #devis?besoin=…).
- */
 const { data } = Astro.props as { data: OffersBlock };
 const { heading, lead, rows, footnote, note, id } = data;
 
-/** Lien vers le formulaire avec le besoin pré-rempli dans le fragment (pas de rechargement). */
 const devisLink = (need: string) => `#devis?besoin=${encodeURIComponent(need)}`;
-const devisLinkCls =
-  'text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-primary-soft';
+const devisLinkCls = 'text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-primary-soft';
 ---
 
 <section id={id} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="offres-titre">

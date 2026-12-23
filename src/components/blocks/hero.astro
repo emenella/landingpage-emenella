@@ -3,11 +3,6 @@ import Button from '../ui/button.astro';
 import { mdInline } from '@/lib/markdown';
 import type { HeroBlock } from '@emenella/site-kit';
 
-/**
- * Bannière d'accueil (bloc « hero ») : H1 deux lignes + sous-titre + 2 CTA
- * + phrase de réassurance. Le mockup « projet qui déploie » est décoratif
- * (aria-hidden) : il reste codé ici, volontairement non piloté par les données.
- */
 const { data } = Astro.props as { data: HeroBlock };
 const { heading, lead, ctas, proof } = data;
 

@@ -1,8 +1,8 @@
 /**
  * Validation du formulaire de contact — AGENTS.md §5.10 / §7.3.
  *
- * Isomorphe : utilisé côté serveur (pages/api/contact.astro) et, à la main,
- * côté client (ContactForm.astro) pour un retour d'erreur immédiat.
+ * Isomorphe : utilisé côté serveur (endpoint API) et côté client (ContactForm)
+ * pour un retour d'erreur immédiat.
  */
 
 export interface ContactValues {
@@ -34,6 +34,15 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function isValidUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Valide un payload brut (JSON du formulaire).
  * Renvoie la valeur nettoyée + les messages d'erreur (clés = champs).
@@ -44,13 +53,13 @@ export function validateContactPayload(input: unknown): {
 } {
   const errors: ContactErrors = {};
 
-  const email = asString((input as Record<string, unknown>)?.email).slice(0, MAX.email);
-  const lien = asString((input as Record<string, unknown>)?.lien).slice(0, MAX.lien);
-  const besoin = asString((input as Record<string, unknown>)?.besoin);
-  const description = asString((input as Record<string, unknown>)?.description).slice(0, MAX.description);
-  const rgpd = (input as Record<string, unknown>)?.rgpd === true;
-  // honeypot : on ne le jamais dans la valeur propre (il ne sert qu'au rejet)
-  const website = asString((input as Record<string, unknown>)?.website);
+  const obj = input as Record<string, unknown>;
+  const email = asString(obj.email).slice(0, MAX.email);
+  const lien = asString(obj.lien).slice(0, MAX.lien);
+  const besoin = asString(obj.besoin);
+  const description = asString(obj.description).slice(0, MAX.description);
+  const rgpd = obj.rgpd === true;
+  const website = asString(obj.website); // honeypot : jamais inclus dans la valeur propre
 
   if (email.length === 0) {
     errors.email = 'Please provide your email address (so we can reply within 48 h).';
@@ -58,16 +67,8 @@ export function validateContactPayload(input: unknown): {
     errors.email = "This email address doesn't look valid (e.g. name@example.com).";
   }
 
-  if (lien.length > 0) {
-    let parsed: URL;
-    try {
-      parsed = new URL(lien);
-    } catch {
-      parsed = undefined as unknown as URL;
-    }
-    if (!parsed || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
-      errors.lien = 'This link doesn\'t look valid (it must start with http:// or https://).';
-    }
+  if (lien.length > 0 && !isValidUrl(lien)) {
+    errors.lien = 'This link doesn\'t look valid (it must start with http:// or https://).';
   }
 
   if (besoin.length === 0) {

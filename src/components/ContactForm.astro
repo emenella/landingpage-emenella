@@ -6,18 +6,9 @@ import Textarea from './ui/textarea.astro';
 import Select from './ui/select.astro';
 import type { ContactBlock } from '@emenella/site-kit';
 
-/**
- * Formulaire de devis — bloc « contact » (AGENTS.md §5.10 / §7.3) :
- * - seuls le titre et le sous-titre sont pilotés par les données (ContactBlock) ;
- *   la structure et la logique du formulaire sont codées ici ;
- * - champs minimum : email, besoin (liste), case RGPD obligatoire ;
- *   « Lien du projet » : affiché pour CI/CD + sauvegardes, Sauvetage, Maintenance ;
- *   « Description du projet » : affiché pour Mise en ligne, Création landing page, Création site WordPress, Autre ;
- * - anti-spam : honeypot « website » (champ caché) + Cloudflare Turnstile + validation serveur ;
- * - envoi : POST /api/contact (endpoint Astro) ; confirmation affichée immédiatement.
- */
 const { data } = Astro.props as { data: ContactBlock };
 const sectionId = data.id ?? 'devis';
+
 const NEEDS_OPTIONS = [
   { value: 'sauvetage', label: 'Sauvetage de projet' },
   { value: 'mise-en-ligne', label: 'Mise en ligne' },
@@ -245,20 +236,8 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     const select = form.querySelector('select[name="besoin"]') as HTMLSelectElement | null;
     const prefillHint = document.getElementById('besoin-prefill');
 
-    /**
-     * Champs « Lien du projet » et « Description du projet » conditionnels au besoin :
-     * lien pour les besoins sur un projet déployable (sauvetage, ci-cd-sauvegardes, maintenance),
-     * description pour les autres (mise-en-ligne, landing-page, wordpress, autre — le projet
-     * n'a pas encore de lien public ou n'existe pas). Masqués (hidden + disabled → exclus de
-     * l'arbre a11y et de FormData) ; la valeur déjà saisie est conservée au changement de besoin.
-     */
     const LINK_NEEDS = new Set(['sauvetage', 'ci-cd-sauvegardes', 'maintenance']);
-    const DESCRIPTION_NEEDS = new Set([
-      'mise-en-ligne',
-      'landing-page',
-      'wordpress',
-      'autre',
-    ]);
+    const DESCRIPTION_NEEDS = new Set(['mise-en-ligne', 'landing-page', 'wordpress', 'autre']);
     const lienField = document.getElementById('lien-field');
     const lienInput = form.querySelector('input[name="lien"]');
     const descriptionField = document.getElementById('description-field');
@@ -276,11 +255,6 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
     select?.addEventListener('change', syncProjectFields);
 
-    /**
-     * Deep-link « Demander un devis » depuis une offre (src/components/Offers.astro) :
-     * le besoin voyage dans le fragment « #devis?besoin=… » (aucun rechargement de page).
-     * Pré-sélectionne le select, affiche le hint, puis normalise l'URL à « #devis ».
-     */
     const applyNeedPrefill = () => {
       const hash = window.location.hash;
       const queryIndex = hash.indexOf('?');
@@ -288,33 +262,16 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       const need = new URLSearchParams(hash.slice(queryIndex + 1)).get('besoin');
       if (!need || !NEEDS_VALUES.has(need)) return;
 
-      console.log('[ContactForm] applyNeedPrefill — need:', need);
-
-      if (select) {
-        select.value = need;
-        console.log('[ContactForm] select.value set to:', select.value);
-      }
+      if (select) select.value = need;
       if (prefillHint) {
-        const label = NEEDS_LABELS[need] ?? need;
-        prefillHint.textContent = `Pré-réglé sur « ${label} » — changez librement si besoin.`;
+        prefillHint.textContent = `Pré-réglé sur « ${NEEDS_LABELS[need] ?? need} » — changez librement.`;
         prefillHint.hidden = false;
       }
-      
-      // Mettre à jour les champs conditionnels après le prefill
       syncProjectFields();
-      
-      // Scroll explicite avec délai pour s'assurer que le DOM est prêt
+
       setTimeout(() => {
-        const el = document.getElementById('devis');
-        if (el) {
-          console.log('[ContactForm] scrolling to #devis');
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          console.error('[ContactForm] #devis not found!');
-        }
+        document.getElementById('devis')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
-      
-      //if (hash !== '#devis') window.history.replaceState(null, '', '#devis');
     };
 
     window.addEventListener('hashchange', () => {
@@ -342,7 +299,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       if (data.lien.trim()) {
         try {
           const url = new URL(data.lien.trim());
-          if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'lien';
+          if (!['http:', 'https:'].includes(url.protocol)) return 'lien';
         } catch {
           return 'lien';
         }
@@ -376,10 +333,9 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         turnstile: String(fd.get('cf-turnstile-response') ?? ''),
       };
 
-      // Vérification Turnstile côté client (token manquant)
       if (!data.turnstile || data.turnstile.trim() === '') {
         errorBox?.classList.remove('hidden');
-        if (errorBox) errorBox.textContent = 'Spam detection failed. Please complete the security check and try again.';
+        if (errorBox) errorBox.textContent = 'Complete the security check.';
         return;
       }
 
@@ -442,10 +398,9 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
     });
   }
 
-  // Chargement du script Turnstile (ajouté dynamiquement pour éviter le blocage du rendu)
-  const turnstileScript = document.createElement('script');
-  turnstileScript.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-  turnstileScript.async = true;
-  turnstileScript.defer = true;
-  document.head.appendChild(turnstileScript);
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
 </script>
