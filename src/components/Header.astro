@@ -188,8 +188,32 @@ const menuLinkCls = 'block rounded-md px-3 py-3 title-2 text-slate-900 focus-vis
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      if (event.key === 'Escape' && isOpen) {
         setOpen(false);
+        return;
+      }
+      // Focus trap : le panneau est « fixed » et le body est scroll-locked,
+      // mais le Tab pourrait sortir du panneau vers le contenu masqué en
+      // dessous. Les focusables bouclés = le toggle (qui reste accessible
+      // pour refermer) + les éléments focusables du panneau. En DOM :
+      // toggle (dans le header, avant le panneau) puis liens du panneau.
+      if (event.key === 'Tab' && isOpen) {
+        const focusables: HTMLElement[] = [
+          toggle,
+          ...Array.from(panel.querySelectorAll<HTMLElement>('a, button, [tabindex]')),
+        ];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && active === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
 
