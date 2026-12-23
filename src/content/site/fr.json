@@ -25,7 +25,7 @@
     "trackSource": "header"
   },
   "footer": {
-    "tagline": "Développeur freelance, 100 % à distance, 100 % par écrit. (École 42)",
+    "tagline": "Développeur freelance, 100 % à distance, 100 % par écrit.",
     "links": [
       { "href": "/#offres", "label": "Offres" },
       { "href": "/#processus", "label": "Comment ça marche" },
