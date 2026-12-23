@@ -71,7 +71,7 @@ const ok = 'text-emerald-400';
             <span class="text-slate-300">Domaine + HTTPS (le « cadenas ») configurés</span>
           </p>
           <p class={step}>
-            <span class="animate-pulse text-cta">▸</span>
+            <span class="hero-cursor text-cta">▸</span>
             <span class="text-slate-100">Projet en ligne&nbsp;—</span>
             <span class="text-emerald-400">https://mon-projet.fr</span>
           </p>
@@ -83,3 +83,22 @@ const ok = 'text-emerald-400';
     </div>
   </div>
 </section>
+
+<style>
+  /* Curseur du mockup de déploiement : fondu d'opacité uniquement (aucune
+     translation), sur la courbe de base B7 — l'animate-pulse de Tailwind
+     utilisait ease-in-out (courbe navigateur par défaut, interdite).
+     Opacité seule → conforme à prefers-reduced-motion (pas de mouvement). */
+  @keyframes hero-cursor-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .hero-cursor {
+    animation: hero-cursor-pulse 1600ms var(--ease-base) infinite;
+  }
+</style>
