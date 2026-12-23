@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# generated Lighthouse reports
+lighthouse-report/
+
 # generated types
 .astro/
 
