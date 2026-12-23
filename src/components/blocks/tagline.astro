@@ -22,7 +22,7 @@ const { lines, id } = data;
 >
   <div class="mx-auto max-w-[680px] px-4 sm:px-6">
     <p class="font-display text-4xl font-semibold text-balance leading-10 text-slate-900 sm:text-6xl sm:leading-none dark:text-white">
-      {lines.map((line, lineIndex) => (
+      {lines.map((line) => (
         <span class="block">
           {line.split(' ').map((word, wordIndex) => (
             <>
