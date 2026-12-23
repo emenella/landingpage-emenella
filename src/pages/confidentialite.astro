@@ -69,6 +69,12 @@ const year = new Date().getFullYear();
         et l'hébergeur du site (<strong>Cloudflare</strong>), qui a accès aux journaux
         techniques nécessaires au fonctionnement (adresses IP, horodatages).
       </p>
+      <p class={p}>
+        Le formulaire de devis est en outre protégé par <strong>Cloudflare Turnstile</strong>,
+        un contrôle anti-spam fourni par le même hébergeur que le site : il ne pose
+        <strong>aucun cookie</strong> et ne reçoit aucune donnée personnelle, seulement les
+        signaux techniques nécessaires pour distinguer un humain d'un robot.
+      </p>
     </section>
 
     <section class={section} aria-labelledby="pc-analytics">
@@ -109,7 +115,7 @@ const year = new Date().getFullYear();
       </p>
     </section>
 
-    <p class="mt-12 text-xs text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mise à jour en {year}</p>
+    <p class="mt-12 caption-5 text-slate-500 dark:text-slate-400">© {year} {site.brand.name} — mise à jour en {year}</p>
   </main>
   <Footer site={site} />
 </BaseLayout>

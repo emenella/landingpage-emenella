@@ -3,12 +3,12 @@ import type { SiteConfig } from '@emenella/site-kit';
 
 const { site } = Astro.props as { site: SiteConfig };
 const year = new Date().getFullYear();
-const anchorLink = 'text-sm text-slate-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const anchorLink = 'caption-2 text-slate-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 ---
 
 <footer class="bg-dark-bg py-12 text-slate-300">
   <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center sm:px-6">
-    <p class="font-display text-xl font-bold tracking-tight text-white">
+    <p class="font-display text-xl font-semibold tracking-tight text-white">
       {site.brand.name}
     </p>
 
@@ -18,7 +18,7 @@ const anchorLink = 'text-sm text-slate-400 hover:text-white focus-visible:outlin
       ))}
     </nav>
 
-    <p class="max-w-xl text-sm leading-relaxed text-slate-400">
+    <p class="max-w-xl caption-2 text-slate-400">
       {site.brand.owner} — {site.footer.tagline}
       <br />
       Contact&nbsp;:&nbsp;
@@ -27,6 +27,6 @@ const anchorLink = 'text-sm text-slate-400 hover:text-white focus-visible:outlin
       </a>
     </p>
 
-    <p class="text-xs text-slate-400">© {year} {site.brand.name}</p>
+    <p class="caption-5 text-slate-400">© {year} {site.brand.name}</p>
   </div>
 </footer>

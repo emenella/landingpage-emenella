@@ -66,7 +66,7 @@ export async function POST({ request }: APIContext) {
     ?? (payload as Record<string, unknown>)?.turnstile as string | undefined;
 
   if (!turnstileToken || turnstileToken.trim() === '') {
-    return json({ ok: false, message: 'Complete the security check.' }, 400);
+    return json({ ok: false, message: 'Complete the security check, then submit your request again.' }, 400);
   }
 
   const turnstileResult = await verifyTurnstile(turnstileToken);

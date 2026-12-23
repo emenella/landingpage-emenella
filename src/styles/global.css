@@ -17,12 +17,13 @@
   --color-cta-hover: #dcd02f;
   --color-error: #d01313;       /* erreurs & validation de formulaire uniquement */
 
-  /* Fonds sombres — palette neutre de la skill landing-page-design B4
-     (remplace les fonds slate bleutés) */
-  --color-dark-bg: #181818;      /* base (page, sections) */
-  --color-dark-surface: #1f1f1f; /* sections atténuées */
-  --color-dark-raised: #272727;  /* cartes, éléments surélevés */
-  --color-dark-line: #313131;    /* bordures sombres */
+  /* Fonds sombres — bleus « nuit marine » (décision Erwan, 2026-12-23 :
+     remplace la palette grise neutre de la skill landing-page-design B4).
+     Même gradation de luminosité que l'ancienne palette grise. */
+  --color-dark-bg: #0a111f;      /* base (page, sections) */
+  --color-dark-surface: #101a2d; /* sections atténuées */
+  --color-dark-raised: #182338;  /* cartes, éléments surélevés */
+  --color-dark-line: #263650;    /* bordures sombres */
 
   /* Courbe de base du motion (B7) — jamais de courbe navigateur par défaut */
   --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
