@@ -61,6 +61,7 @@
     },
     {
       "type": "steps",
+      "id": "solution",
       "layout": "cards",
       "heading": "Je prends la partie technique. Vous gardez le produit.",
       "lead": "Je m'occupe de tout ce qui fait qu'un projet est réellement en ligne et fiable :",
