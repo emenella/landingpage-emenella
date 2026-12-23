@@ -90,7 +90,7 @@
       "lead": "« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer — rien à négocier.",
       "rows": [
         {
-          "name": "🚑 Sauvetage de projet",
+          "name": "Sauvetage de projet",
           "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
           "price": "100 €",
           "need": "sauvetage",
