@@ -59,13 +59,8 @@ const plausibleDomain = import.meta.env.PLAUSIBLE_DOMAIN || site.urls.plausibleD
       })();
     </script>
 
-    <!-- Polices — font-display: swap (AGENTS.md §6 ; Manrope par choix B1 de la skill landing-page-design) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap"
-    />
+    <!-- Polices — hébergées en local (cf. @font-face dans global.css,
+         font-display: swap, AGENTS.md §6). -->
 
     {jsonLdList.map((item) => (
       <script type="application/ld+json" set:html={JSON.stringify(item)} />

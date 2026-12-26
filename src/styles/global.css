@@ -1,10 +1,29 @@
 @import "tailwindcss";
 
+/* Polices — hébergées en local (subset latin, woff2) pour éviter les
+   requêtes render-blocking vers Google Fonts (cf. AGENTS.md §6 : font-display: swap). */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
 /* Thème sombre : classe .dark sur <html> (bascule + auto-détection, cf. BaseLayout) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Typographie — Space Grotesk (titres) + Manrope (texte), font-display: swap côté HTML.
+  /* Typographie — Space Grotesk (titres) + Manrope (texte), font-display: swap
+     via les @font-face en haut de fichier.
      Manrope par choix de la skill landing-page-design B1 (Inter interdit). */
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
