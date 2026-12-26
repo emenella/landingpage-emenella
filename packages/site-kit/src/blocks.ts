@@ -122,12 +122,21 @@ export const ContactBlockSchema = z.object({
 });
 export type ContactBlock = z.infer<typeof ContactBlockSchema>;
 
+export const TaglineBlockSchema = z.object({
+  type: z.literal('tagline'),
+  ...BlockBase,
+  /** Bénéfice central, 2 lignes minimum (skill landing-page-design B11). */
+  lines: z.array(z.string().min(1)).min(2).max(3),
+});
+export type TaglineBlock = z.infer<typeof TaglineBlockSchema>;
+
 export const BlockSchema = z.discriminatedUnion('type', [
   HeroBlockSchema,
   TextBlockSchema,
   SectionBlockSchema,
   ProblemBlockSchema,
   StepsBlockSchema,
+  TaglineBlockSchema,
   OffersBlockSchema,
   ProofBlockSchema,
   FaqBlockSchema,
@@ -136,5 +145,5 @@ export const BlockSchema = z.discriminatedUnion('type', [
 ]);
 export type Block = z.infer<typeof BlockSchema>;
 
-export const BLOCK_TYPES = ['hero', 'text', 'section', 'problem', 'steps', 'offers', 'proof', 'faq', 'cta', 'contact'] as const;
+export const BLOCK_TYPES = ['hero', 'text', 'section', 'problem', 'steps', 'tagline', 'offers', 'proof', 'faq', 'cta', 'contact'] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];

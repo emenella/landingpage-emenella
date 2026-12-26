@@ -38,20 +38,22 @@ const {
   children?: any;
 } = Astro.props;
 
-const base = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60';
+const base = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-3 py-2 transition-[background-color,border-color,color,transform] duration-300 ease-base active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-60';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-cta text-slate-950 hover:bg-cta-hover',
   secondary: 'bg-primary text-white hover:bg-primary-hover',
-  outline: 'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800',
-  ghost: 'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-slate-800/60',
+  outline: 'border border-slate-300 text-slate-900 hover:bg-slate-100 dark:border-dark-line dark:text-slate-100 dark:hover:bg-dark-raised',
+  ghost: 'text-primary dark:text-primary-soft hover:bg-slate-100 dark:hover:bg-dark-raised/60',
   'ghost-dark': 'border border-white/25 text-white hover:border-white/40 hover:bg-white/10',
 };
 
+// B2 : padding fixe 8 px vertical / 12 px horizontal — la taille se joue
+// sur le texte uniquement (Button-sm / md / lg, styles nommés B1).
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-10 px-5 text-sm',
-  lg: 'h-12 px-6 text-base',
+  sm: 'button-sm',
+  md: 'button-md',
+  lg: 'button-lg',
 };
 
 const cls = [base, variants[variant], sizes[size], ...classList];

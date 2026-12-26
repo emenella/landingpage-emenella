@@ -10,10 +10,8 @@ const { heading, body, id } = data;
 <SectionWrapper id={id}>
   <div class="mx-auto max-w-3xl">
     {heading && (
-      <h2 class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">{heading}</h2>
+      <h2 class="heading-2 text-slate-900 dark:text-white">{heading}</h2>
     )}
-    <div class:list={['prose-body', heading ? 'mt-6' : '']}>
-      <div class="text-base leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdBlock(body)} />
-    </div>
+    <div class="body-3 text-slate-600 dark:text-slate-400" set:html={mdBlock(body)} />
   </div>
 </SectionWrapper>

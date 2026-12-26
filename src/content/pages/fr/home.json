@@ -61,6 +61,7 @@
     },
     {
       "type": "steps",
+      "id": "solution",
       "layout": "cards",
       "heading": "Je prends la partie technique. Vous gardez le produit.",
       "lead": "Je m'occupe de tout ce qui fait qu'un projet est réellement en ligne et fiable :",
@@ -82,6 +83,13 @@
         }
       ],
       "outro": "Vous gardez 100 % du code — aucune dépendance à moi."
+    },
+    {
+      "type": "tagline",
+      "lines": [
+        "Mise en ligne, sauvegardes, maintenance.",
+        "Vous gardez 100 % du code."
+      ]
     },
     {
       "type": "offers",

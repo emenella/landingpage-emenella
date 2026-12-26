@@ -156,7 +156,7 @@ Règles d'affichage :
 - **CTA primaire** (bouton jaune) : `Demander un devis`
 - **CTA secondaire** (ghost) : `Me contacter sur Discord` → lien vers le serveur de suivi clients (handle `emenella` ; **lien final à brancher**, cf. §11).
 - **Preuve** (sous les CTA) : `Réponse sous 48 h · Devis sans engagement`
-- **Visuel** : section pleine largeur, fond dégradé sombre→primaire ; optionnel : mockup stylisé « projet qui déploie » (aucune photo).
+- **Visuel** : section pleine largeur, **fond sombre plat** (dégradation supprimée — skill landing-page-design B4 : pas de dégradé de fond, décision 2026-12-23) ; optionnel : mockup stylisé « projet qui déploie » (aucune photo).
 
 ### 5.3 Problème
 - **Objectif** : nommer la douleur, faire dire « c'est moi ».
@@ -184,7 +184,7 @@ Règles d'affichage :
 - **Objectif** : présenter les offres et prix ; « sauvetage » en tête.
 - **H2** : `Des prix clairs, des formules simples.`
 - **Sous-titre** : `« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer — rien à négocier.`
-- **Tableau** (colonnes : **Offre · Ce que vous obtenez · À partir de**). Le « sauvetage » est la 1ʳᵉ ligne, mise en avant (badge `Point de départ`).
+- **Tableau** (colonnes : **Offre · Ce que vous obtenez · À partir de · Devis** — la 4ᵉ colonne est un lien « Demander un devis » par ligne qui pré-règle le besoin correspondant dans le formulaire, cf. `#devis?besoin=…`). Le « sauvetage » est la 1ʳᵉ ligne, mise en avant (badge `Point de départ`).
 - **Ligne sous le tableau** : `Devis définitif selon périmètre — réponse sous 48 h.`
 - **Note technique** : `CI/CD (Intégration & Déploiement Continus) : chaque fois que le code est modifié, le projet se met à jour en ligne automatiquement, de façon contrôlée et testée.`
 - **Visuel** : tableau responsive (cartes empilées sur mobile), ligne « sauvetage » surlignée.
@@ -241,7 +241,7 @@ Règles d'affichage :
 - `Besoin` = `select` (`Mise en ligne` / `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` / `Landing page` / `WordPress` / `Autre`).
 - **Champ conditionnel au besoin** : `Lien du projet` (input) pour `CI/CD + sauvegardes` / `Sauvetage` / `Maintenance` ; `Description du projet` (textarea libre) pour `Mise en ligne` / `Landing page` / `WordPress` / `Autre`.
 - **Bouton** : `Envoyer ma demande`
-- **Anti-spam** : honeypot (champ caché) + validation serveur.
+- **Anti-spam** : honeypot (champ caché) + validation serveur + **Cloudflare Turnstile** (décision 2026-12-23, cf. §7.3).
 - **Confirmation** : message affiché immédiatement (`Merci ! Votre demande est bien envoyée. Je reviens vers vous sous 48 h.`) + email de confirmation au client (envoi via **Cloudflare Email Service**, cf. §7.3).
 - **Visuel** : carte centrée.
 
@@ -260,6 +260,7 @@ Règles d'affichage :
 | **Ton** | Professionnel et factuel (H8). Chaque terme technique (CI/CD, Lovable, sauvegarde, HTTPS, clés API) est expliqué en **une phrase** pour un public non technique. Zéro jargon non expliqué. |
 | **Thème** | **Sombre par défaut + bascule vers le clair** (H12). Si l'utilisateur n'a pas choisi, on respecte `prefers-color-scheme` ; le choix est persisté (`localStorage`). |
 | **Couleurs** | `#2954d7` = **primaire** (liens, sections, accents) · `#eade46` = **CTA / accent** (boutons d'action) · `#d01313` = **erreurs & validation de formulaire uniquement** (H13). |
+| **Fonds du thème sombre** | Bleus « nuit marine » : `#0a111f` (base) · `#101a2d` (sections) · `#182338` (cartes) · `#263650` (bordures) — remplace la palette grise neutre de la skill B4 (décision Erwan, 2026-12-23). |
 | **Typographie** | Google Fonts : **Space Grotesk** (titres) + **Inter** (texte), en `font-display: swap` (H11). |
 | **Responsive** | **Mobile first.** Tableaux → cartes empilées ; timeline horizontale → verticale. |
 | **Accessibilité** | Contraste WCAG AA, `alt` sur images, navigation 100 % clavier (focus visibles), sémantique HTML (landmarks, hiérarchie de titres, labels sur champs). |
@@ -278,7 +279,7 @@ Règles d'affichage :
 - **Champs minimum** : `email`, `besoin` (liste), `lien du projet` ou `description` (selon le besoin, cf. §5.10).
 - **RGPD** : case de consentement **obligatoire** (H19) :
   > `J'accepte que mes données soient utilisées uniquement pour traiter ma demande de devis (cf. politique de confidentialité). Durée de conservation : 6 mois.`
-- **Anti-spam** : **honeypot** (champ caché) + validation serveur ; **pas de reCAPTCHA** (H15).
+- **Anti-spam** : **honeypot** (champ caché) + validation serveur + **Cloudflare Turnstile** ; **pas de reCAPTCHA** (H15). Turnstile = même fournisseur que l'hébergeur, **aucun cookie posé**, aucune donnée personnelle transmise — mention RGPD ajoutée dans la politique de confidentialité (« Partage à des tiers »).
 - **Envoi** : endpoint Astro (`POST /api/contact`, `prerender=false`) → **API REST du Cloudflare Email Service** → destinataire **`contact@emenella.fr`** (boîte O2Switch) ; **confirmation écrite** : message affiché immédiatement + email au client.
 - **Note d'infrastructure** : le site est serverless → **pas de SMTP brut**. L'envoi passe par l'API REST du Cloudflare Email Service (token dédié, permission « Email Sending Write »). Le domaine `emenella.fr` doit être on-boarded dans Email Sending — le dashboard Cloudflare crée alors automatiquement les enregistrements DNS d'envoi sur le sous-domaine `cf-bounce.*` (aucun conflit avec le MX/SPF racine d'O2Switch). L'adresse « from » : `contact@emenella.fr`. **Plan Workers Paid requis** (le plan free n'accepte que des destinataires « vérifiés » ; l'email de confirmation part vers l'adresse du visiteur).
 - **Validation** : messages d'erreur en `#d01313` ; succès en vert/primaire.
@@ -440,7 +441,7 @@ landingpage-emenella/
 | H12 | Les 2 thèmes + **détection auto** par défaut (`prefers-color-scheme`) + bascule | ✅ Confirmé |
 | H13 | #2954d7 primaire · #eade46 CTA · #d01313 validation | Valeur par défaut |
 | H14 | Plausible, pas de bandeau cookies | Valeur par défaut |
-| H15 | Honeypot + validation serveur, pas de reCAPTCHA | Valeur par défaut |
+| H15 | Honeypot + validation serveur + Turnstile, pas de reCAPTCHA | ✅ Confirmé (2026-12-23) — Turnstile sans cookie, même fournisseur que l'hébergeur |
 | H16 | Endpoint Astro → **Cloudflare Email Service (REST)** → `contact@emenella.fr` ; confirmation affichée + email | ✅ Confirmé (décision Erwan, déc. 2026) |
 | H17 | **Cloudflare Pages (site) + O2Switch (domaine + mail) + Cloudflare (DNS)** ; GH Actions | ✅ Confirmé |
 | H18 | Lighthouse ≥ 90 (4 canaux), mobile + desktop | Valeur par défaut |
@@ -451,7 +452,7 @@ landingpage-emenella/
 | H19 | Case de consentement obligatoire, conservation 6 mois | Valeur par défaut — durée à confirmer |
 | H20 | Mentions légales : **micro-entreprise (en cours de création)** ; SIRET à compléter | ✅ Confirmé (partiel) — SIRET à compléter après immatriculation |
 | H21 | Politique de confidentialité : données, finalité, droits via email | Valeur par défaut |
-| H22 | Pas de tracking de session, pas de cookie perso, pas de tiers hors email | Valeur par défaut |
+| H22 | Pas de tracking de session, pas de cookie perso, pas de tiers hors email (Turnstile excepté : fournisseur de l'hébergeur, sans cookie, mention RGPD) | ✅ Confirmé (2026-12-23) |
 
 ## 11. Décisions confirmées & points restants
 
@@ -468,8 +469,11 @@ landingpage-emenella/
 | Visuel | **Photo d'Erwan** (fichier à fournir) + wordmark « Emenella » |
 | Thème | Les 2 (sombre par défaut + clair) avec **détection auto** `prefers-color-scheme` + bascule |
 | Marque | « Emenella » — Erwan « emenella » Menella |
+| Anti-spam formulaire | Honeypot + validation serveur + **Turnstile** (Cloudflare, sans cookie) ; mention RGPD dans la politique de confidentialité |
+| Hero | **Fond sombre plat** — le dégradé sombre→primaire du §5.2 est abandonné (skill landing-page-design B4 : pas de dégradé de fond) |
+| Tableau des offres | **4 colonnes** (4ᵉ = CTA « Devis » par ligne avec pré-réglage du besoin) au lieu de 3 |
 
-Hypothèses passant à ✅ : **H6, H10, H12, H16, H17, H20**.
+Hypothèses passant à ✅ : **H6, H10, H12, H15, H16, H17, H20, H22**.
 
 ### 11.2 À fournir / valider avant mise en production (non bloquant — valeurs par défaut appliquées)
 1. **Lien Discord final** (invite serveur ou DM) pour les CTA — à brancher une fois le serveur créé.
@@ -479,4 +483,4 @@ Hypothèses passant à ✅ : **H6, H10, H12, H16, H17, H20**.
 5. **Durée de conservation RGPD** (défaut 6 mois, H19) — à valider.
 6. **Enregistrements DNS** — à créer chez Cloudflare (CNAME Pages, MX O2Switch, SPF/DKIM/DMARC).
 
-Hypothèses restées en valeur par défaut (appliquées, confirmées sauf mention) : **H7, H8, H9, H11, H13, H14, H15, H18, H19, H21, H22**.
+Hypothèses restées en valeur par défaut (appliquées, confirmées sauf mention) : **H7, H8, H9, H11, H13, H14, H18, H19, H21**.

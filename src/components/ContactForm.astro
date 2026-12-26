@@ -19,26 +19,26 @@ const NEEDS_OPTIONS = [
   { value: 'autre', label: 'Autre' },
 ];
 
-const fieldError = 'mt-1.5 text-sm font-medium text-error';
-const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
+const fieldError = 'mt-1 caption-1 text-error';
+const fieldHint = 'mt-1 caption-5 text-slate-500 dark:text-slate-400';
 ---
 
-<section id={sectionId} class="bg-white py-20 dark:bg-slate-950 md:py-24" aria-labelledby="devis-titre">
+<section id={sectionId} class="bg-white py-20 dark:bg-dark-bg md:py-24" aria-labelledby="devis-titre">
   <div class="mx-auto max-w-2xl px-4 sm:px-6">
-    <div class="relative rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+    <div class="relative rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-dark-line dark:bg-dark-raised sm:p-8">
       <h2
         id="devis-titre"
-        class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white"
+        class="heading-2 text-slate-900 dark:text-white"
       >
         {data.heading}
       </h2>
-      <p class="mt-3 text-base text-slate-600 dark:text-slate-400">
+      <p class="mt-3 body-2 text-slate-600 dark:text-slate-400">
         {data.lead}
       </p>
 
       <!-- Succès : affiché immédiatement après un envoi validé -->
       <div id="devis-success" role="status" tabindex="-1" class="mt-8 hidden focus:outline-none">
-        <div class="flex items-start gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/30">
+        <div class="flex items-start gap-3 border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-900/30">
           <svg
             aria-hidden="true"
             class="mt-0.5 h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400"
@@ -50,30 +50,30 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <div>
-            <p class="font-semibold text-emerald-800 dark:text-emerald-200">
+            <p class="body-1 text-emerald-800 dark:text-emerald-200">
               Merci ! Votre demande <span id="devis-reference"></span>est bien envoyée.
             </p>
-            <p class="mt-1 text-sm text-emerald-700 dark:text-emerald-300">
+            <p class="mt-1 body-6 text-emerald-700 dark:text-emerald-300">
               Je reviens vers vous sous 48&nbsp;h.
             </p>
           </div>
         </div>
         <!-- Prochaines étapes : la garantie « 48 h » devient concrète -->
-        <ol class="mt-4 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <ol class="mt-4 space-y-2 body-6 text-slate-700 dark:text-slate-300">
           <li class="flex gap-2">
-            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">1.</span>
+            <span aria-hidden="true" class="font-display font-semibold text-emerald-600 dark:text-emerald-400">1.</span>
             Réponse écrite sous 48&nbsp;h ouvrées (mail ou Discord).
           </li>
           <li class="flex gap-2">
-            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">2.</span>
+            <span aria-hidden="true" class="font-display font-semibold text-emerald-600 dark:text-emerald-400">2.</span>
             Devis détaillé + calendrier, sans engagement.
           </li>
           <li class="flex gap-2">
-            <span aria-hidden="true" class="font-display font-bold text-emerald-600 dark:text-emerald-400">3.</span>
+            <span aria-hidden="true" class="font-display font-semibold text-emerald-600 dark:text-emerald-400">3.</span>
             Démarrage du travail dès validation du devis.
           </li>
         </ol>
-        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p class="mt-3 caption-5 text-slate-500 dark:text-slate-400">
           Citez la référence dans vos réponses pour accélérer le suivi.
         </p>
       </div>
@@ -82,13 +82,13 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       <p
         id="devis-error"
         role="alert"
-        class="mt-8 hidden rounded-lg border border-error bg-error/5 p-4 text-sm font-medium text-error dark:bg-error/10"
+        class="mt-8 hidden border border-error bg-error/5 p-4 caption-1 text-error dark:bg-error/10"
       >
         Sending failed. Please try again in a moment, or write directly to
         <a href="mailto:contact@emenella.fr" class="underline">contact@emenella.fr</a>.
       </p>
 
-      <form id="devis-form" novalidate class="mt-8 space-y-5">
+      <form id="devis-form" novalidate class="mt-8 space-y-6">
         <!-- Honeypot — invisible pour les humains, rempli par les bots (AGENTS.md §7.3) -->
         <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
           <label for="website">
@@ -105,7 +105,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
         <div>
           <Label for="email" required>Email</Label>
-          <Input id="email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.fr" classList={['m-1'].join(' ')} />
+          <Input id="email" name="email" type="email" required autoComplete="email" placeholder="vous@exemple.fr" classList={['m-1']} />
           <p id="email-error" class={fieldError} hidden></p>
         </div>
 
@@ -117,7 +117,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             required
             placeholder="Sélectionnez le besoin le plus proche…"
             options={NEEDS_OPTIONS}
-            classList={['m-1'].join(' ')}
+            classList={['m-1']}
           />
           <p id="besoin-error" class={fieldError} hidden></p>
           <!-- Pré-réglage via deep-link « Demander un devis » depuis une offre (#devis?besoin=…) -->
@@ -132,7 +132,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
         -->
         <div id="lien-field" hidden>
           <Label for="lien">Lien du projet</Label>
-          <Input id="lien" name="lien" type="url" placeholder="https://…" autoComplete="url" classList={['m-1'].join(' ')} />
+          <Input id="lien" name="lien" type="url" placeholder="https://…" autoComplete="url" classList={['m-1']} />
           <p id="lien-hint" class={fieldHint}>
             Optionnel, mais très utile pour qualifier le devis (lien de démo, dépôt, capture d'écran).
           </p>
@@ -152,7 +152,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             name="description"
             rows={4}
             placeholder="Que voulez-vous obtenir ?"
-            classList={['m-1'].join(' ')}
+            classList={['m-1']}
           />
           <p id="description-hint" class={fieldHint}>
             Quelques lignes suffisent pour qualifier le devis et vous répondre en 48&nbsp;h.
@@ -167,9 +167,9 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
               id="rgpd"
               name="rgpd"
               required
-              class="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary dark:border-slate-700 dark:bg-slate-950/60"
+              class="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-primary focus:outline-2 focus:outline-offset-2 focus:outline-primary dark:border-slate-700 dark:bg-dark-bg/60"
             />
-            <label for="rgpd" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <label for="rgpd" class="body-6 text-slate-700 dark:text-slate-300">
               J'accepte que mes données soient utilisées uniquement pour traiter ma demande de
               devis (cf.{' '}
               <a href="/confidentialite" class="text-primary underline dark:text-primary-soft">
@@ -192,14 +192,14 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
             ></div>
           </div>
 
-          <Button type="submit" size="lg" classList={['w-full sm:w-auto'].join(' ')}>
+          <Button type="submit" size="lg" classList={['w-full sm:w-auto']}>
             <span data-label>Envoyer ma demande</span>
           </Button>
-          <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
+          <p class="mt-3 caption-5 text-slate-500 dark:text-slate-400">
             Aucune donnée n'est partagée avec un tiers. Vous pouvez retirer votre consentement à
             tout moment par email.
           </p>
-          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p class="mt-2 caption-5 text-slate-500 dark:text-slate-400">
             * Champ obligatoire
           </p>
         </div>
@@ -227,12 +227,12 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
       'autre',
     ]);
     const NEEDS_LABELS: Record<string, string> = {
-      'sauvetage': '🚑 Sauvetage de projet',
+      'sauvetage': 'Sauvetage de projet',
       'mise-en-ligne': 'Mise en ligne',
       'ci-cd-sauvegardes': 'CI/CD + sauvegardes',
       'maintenance': 'Maintenance mensuelle',
       'landing-page': 'Création landing page',
-      'wordpress': 'Création site WordPress',
+      'wordpress': 'Création WordPress',
       'autre': 'Autre',
     };
 
@@ -338,7 +338,7 @@ const fieldHint = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
 
       if (!data.turnstile || data.turnstile.trim() === '') {
         errorBox?.classList.remove('hidden');
-        if (errorBox) errorBox.textContent = 'Complete the security check.';
+        if (errorBox) errorBox.textContent = 'Complete the security check, then submit your request again.';
         return;
       }
 

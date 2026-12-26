@@ -14,16 +14,16 @@ const accordionItems = items.map((item, index) => ({
 }));
 ---
 
-<section id={id} class="bg-slate-50 py-20 dark:bg-slate-900/40 md:py-24" aria-labelledby="faq-titre">
+<section id={id} class="bg-slate-50 py-20 dark:bg-dark-surface md:py-24" aria-labelledby="faq-titre">
   <div class="mx-auto max-w-3xl px-4 sm:px-6">
     <h2
       id="faq-titre"
-      class="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+      class="heading-2 text-slate-900 dark:text-white"
     >
       {heading}
     </h2>
     {intro && (
-      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-400" set:html={mdInline(intro)} />
+      <p class="mt-6 max-w-3xl body-2 text-slate-600 dark:text-slate-400" set:html={mdInline(intro)} />
     )}
     <div class="mt-8">
       <Accordion items={accordionItems} />

@@ -7,7 +7,7 @@ const { as: Tag = 'h3', classList = [] } = Astro.props as {
 ---
 
 <Tag
-  class={['font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-white', ...classList].join(' ')}
+  class={['title-2 text-slate-900 dark:text-white', ...classList].join(' ')}
 >
   <slot />
 </Tag>

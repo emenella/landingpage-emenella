@@ -9,7 +9,7 @@ const { for: htmlFor, required, classList = [] } = Astro.props as {
 
 <label
   for={htmlFor}
-  class={['block text-sm font-medium text-slate-900 dark:text-slate-100', ...classList].join(' ')}
+  class={['block title-4 text-slate-900 dark:text-slate-100', ...classList].join(' ')}
 >
   <slot />
   {required && (

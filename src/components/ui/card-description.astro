@@ -3,6 +3,6 @@
 const { classList = [] } = Astro.props as { classList?: string[] };
 ---
 
-<p class={['text-sm text-slate-600 dark:text-slate-400', ...classList].join(' ')}>
+<p class={['body-6 text-slate-600 dark:text-slate-400', ...classList].join(' ')}>
   <slot />
 </p>

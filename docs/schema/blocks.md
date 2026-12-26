@@ -120,6 +120,18 @@ Chaque bloc a un `type` et des champs propres. Le Markdown léger est accepté.
 }
 ```
 
+## `tagline` — Grand tagline typographique (B11 de la skill landing-page-design) : 2–3 lignes, mots révélés un à un au scroll.
+
+```json
+{
+  "type": "tagline",
+  "lines": [
+    "Mise en ligne, sauvegardes, maintenance.",
+    "Vous gardez 100 % du code."
+  ]
+}
+```
+
 ## `offers` — Tableau des offres et prix (cartes sur mobile). Ligne `featured` mise en avant.
 
 ```json
@@ -130,7 +142,7 @@ Chaque bloc a un `type` et des champs propres. Le Markdown léger est accepté.
   "lead": "« À partir de » est le plancher. Devis clair avant de commencer.",
   "rows": [
     {
-      "name": "🚑 Sauvetage",
+      "name": "Sauvetage",
       "detail": "Audit + correctifs + déploiement",
       "price": "100 €",
       "need": "sauvetage",
