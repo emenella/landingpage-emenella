@@ -59,6 +59,10 @@ for (let i = 0; i < count; i += 1) {
   }
 
   const png = buf.subarray(imgOffset, imgOffset + size);
+  const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (!png.subarray(0, 8).equals(PNG_MAGIC)) {
+    fail(`${entry}: payload is not a PNG (bad magic bytes) — browsers only accept PNG or BMP inside an ICO`);
+  }
   let meta;
   let raw;
   try {

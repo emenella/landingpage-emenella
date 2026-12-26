@@ -32,6 +32,12 @@ const ICO_SIZES = [16, 32, 48];
  */
 const buildFavicon = async (photoPath) => {
   const { width: W, height: H } = await sharp(photoPath).metadata();
+  // Carré centré : côté = min(W, H) ; offset vertical calé sur l'aperçu
+  // validé (H × 30/1352), borné pour rester dans l'image si la photo
+  // remplacée est carrée ou en paysage.
+  const side = Math.min(W, H);
+  const left = Math.round((W - side) / 2);
+  const top = Math.min(Math.round((H * 30) / 1352), H - side);
   const pngs = await Promise.all(
     ICO_SIZES.map(async (s) => {
       const mask = Buffer.from(
@@ -39,7 +45,7 @@ const buildFavicon = async (photoPath) => {
           `<rect width="${s}" height="${s}" rx="${Math.round(s * 0.22)}"/></svg>`,
       );
       return sharp(photoPath)
-        .extract({ left: 0, top: Math.round((H * 30) / 1352), width: W, height: W })
+        .extract({ left, top, width: side, height: side })
         .resize(s, s)
         .composite([{ input: mask, blend: 'dest-in' }])
         .png()
