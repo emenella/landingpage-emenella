@@ -15,7 +15,7 @@
   },
   "nav": [
     { "href": "#offres", "label": "Offres" },
-    { "href": "#processus", "label": "Comment ça marche" },
+    { "href": "#processus", "label": "Comment ça se passe" },
     { "href": "#faq", "label": "FAQ" }
   ],
   "headerCta": {
@@ -28,7 +28,7 @@
     "tagline": "Développeur freelance, 100 % à distance, 100 % par écrit.",
     "links": [
       { "href": "/#offres", "label": "Offres" },
-      { "href": "/#processus", "label": "Comment ça marche" },
+      { "href": "/#processus", "label": "Comment ça se passe" },
       { "href": "/#faq", "label": "FAQ" },
       { "href": "/mentions-legales", "label": "Mentions légales" },
       { "href": "/confidentialite", "label": "Politique de confidentialité" }
