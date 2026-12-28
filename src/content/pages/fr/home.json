@@ -1,6 +1,6 @@
 {
   "title": "Emenella — Mise en ligne, DevOps & sauvetage de projets créés avec l’IA",
-  "description": "Emenella vous aide à mettre en ligne, sécuriser et entretenir vos projets créés avec l’IA (Lovable, Bolt, Cursor). Devis gratuit sous 48 h. 100 % du code à vous.",
+  "description": "Emenella vous aide à mettre en ligne, sécuriser et entretenir vos projets créés avec l’IA (ChatGPT, Claude, Lovable, ...). Devis gratuit sous 48 h. 100 % du code à vous.",
   "jsonLd": [
     {
       "@context": "https://schema.org",
@@ -8,7 +8,7 @@
       "name": "Emenella",
       "url": "https://emenella.fr",
       "email": "contact@emenella.fr",
-      "description": "Mise en ligne, DevOps (CI/CD, sauvegardes, maintenance) et sauvetage de projets créés avec des outils d'IA (Lovable, Bolt, Cursor). 100 % à distance, 100 % par écrit.",
+      "description": "Mise en ligne, DevOps (CI/CD, sauvegardes, maintenance) et sauvetage de projets créés avec des outils d'IA (ChatGPT, Claude, Lovable, ...). 100 % à distance, 100 % par écrit.",
       "areaServed": "World",
       "address": { "@type": "PostalAddress", "addressCountry": "FR" },
       "founder": { "@type": "Person", "name": "Erwan Menella" },
@@ -17,7 +17,7 @@
         "Déploiement Cloudflare",
         "CI/CD",
         "Sauvegardes",
-        "Mise en ligne de projets Lovable, Bolt, Cursor",
+        "Mise en ligne de projets ChatGPT, Claude, Lovable, ...",
         "WordPress"
       ]
     }
@@ -29,7 +29,7 @@
         "line1": "Votre projet est prêt.",
         "line2": "Sa mise en ligne, non."
       },
-      "lead": "Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA (Lovable, Bolt, Cursor…) par des non-développeurs. Vous gardez 100 % du code, je m'occupe de la technique. 100 % à distance, 100 % par écrit.",
+      "lead": "Je mets en ligne, sécurise et entretiens les projets créés avec des outils d'IA (ChatGPT, Claude, Lovable, ...) par des non-développeurs. Vous gardez 100 % du code, je m'occupe de la technique. 100 % à distance, 100 % par écrit.",
       "ctas": [
         {
           "label": "Demander un devis",
@@ -51,7 +51,7 @@
     {
       "type": "problem",
       "heading": "Votre prototype fonctionne chez vous. Le reste, c’est un mur.",
-      "intro": "Vous avez construit quelque chose de prometteur avec Lovable, Bolt ou Cursor. Sur votre machine, ça tourne. Mais le jour où vous voulez le mettre en ligne, un problème après l'autre apparaît :",
+      "intro": "Vous avez construit quelque chose de prometteur avec ChatGPT, Claude ou Lovable. Sur votre machine, ça tourne. Mais le jour où vous voulez le mettre en ligne, un problème après l'autre apparaît :",
       "questions": [
         { "text": "« Comment je le fais accessible à mes utilisateurs ? »", "icon": "wall" },
         { "text": "« Qui s’occupe de la sécurité ? »", "icon": "shield-check" },
@@ -72,12 +72,12 @@
           "note": "HTTPS : le cadenas qui garantit que votre site est le vrai et que les échanges sont chiffrés."
         },
         {
-          "title": "Sauvegardes automatiques",
-          "text": "Une copie de votre travail est créée chaque jour ; vous ne perdez pas votre travail."
+          "title": "Gestion du trafic",
+          "text": "Beaucoup de visiteurs en même temps ? Le site reste rapide et ne plante pas : l'infrastructure gère les pics pour vous."
         },
         {
-          "title": "Maintenance régulière",
-          "text": "Le projet est entretenu dans le temps : mises à jour, surveillance, petites corrections."
+          "title": "Maintenance et protection",
+          "text": "Le projet est entretenu dans le temps : mises à jour, petites corrections et protection contre les attaques courantes."
         }
       ]
     },
@@ -85,12 +85,12 @@
       "type": "offers",
       "id": "offres",
       "heading": "Des prix clairs, des formules simples.",
-      "lead": "« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer. Rien à négocier.",
+      "lead": "« À partir de » est le vrai plancher. Le montant final dépend du périmètre : plus d'environnements, de services tiers ou de monitoring. Le devis est clair avant de commencer.",
       "rows": [
         {
           "name": "Sauvetage de projet",
           "detail": "Audit + correctifs pour rendre le projet déployable + 1ᵉʳ déploiement",
-          "price": "100 €",
+          "price": "300 €",
           "need": "sauvetage",
           "featured": true
         },
@@ -108,8 +108,8 @@
         },
         {
           "name": "Maintenance mensuelle",
-          "detail": "2 formules fixes : 40 €/mois (4 h) et 90 €/mois (8 h)",
-          "price": "40 €/mois",
+          "detail": "2 formules fixes : 80 €/mois (4 h) et 160 €/mois (8 h)",
+          "price": "80 €/mois",
           "need": "maintenance"
         },
         {
@@ -121,7 +121,7 @@
         {
           "name": "Site WordPress",
           "detail": "4–5 pages, thème standard + customisation légère, sécurité, 1 h de formation",
-          "price": "400 €",
+          "price": "500 €",
           "need": "wordpress"
         }
       ],
@@ -180,8 +180,8 @@
           "icon": "shield"
         },
         {
-          "title": "100 % par écrit, zéro téléphone",
-          "text": "Tout se passe par mail, messagerie ou Discord/Slack. Pas de numéro, pas de rendez-vous téléphonique.",
+          "title": "100 % par écrit",
+          "text": "Tout se passe par mail, messagerie ou Discord.",
           "icon": "message"
         },
         {
@@ -218,7 +218,7 @@
         },
         {
           "question": "Travaillez-vous vraiment sans téléphone ?",
-          "answer": "Oui, 100 %. Tout se passe par écrit (mail, Discord ou Slack). C’est plus lent au premier contact, mais vous gardez une trace de tout."
+          "answer": "Oui, Tout se passe par écrit (mail, Discord ou Slack)."
         },
         {
           "question": "Et si mon projet est « trop cassé » ?",
