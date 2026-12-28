@@ -31,7 +31,7 @@ pnpm dev        # serveur de développement (workerd, comme en prod)
 pnpm build      # build production (dist/)
 pnpm preview    # prévisualiser le build (workerd)
 pnpm lint       # astro check (lint TypeScript + Astro)
-pnpm assets     # régénérer src/assets/erwan.webp + public/og-image.png (sharp)
+pnpm assets     # régénérer src/assets/erwan.webp + public/og-image.png + public/favicon.ico (sharp)
 ```
 
 Package manager : **pnpm**. Node ≥ 22.23.4.
